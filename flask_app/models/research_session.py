@@ -81,20 +81,26 @@ class ResearchSession:
     def save(self):
         """Save research session to database"""
         try:
+            print(f"💾 [RESEARCH SESSION] Attempting to save session: {self.session_id}")
             mongo_db = current_app.config.get('MONGO_DB')
             if mongo_db is None:
+                print(f"❌ [RESEARCH SESSION] MongoDB connection not available")
                 raise Exception("MongoDB connection not available")
             
+            print(f"✅ [RESEARCH SESSION] MongoDB connection available")
             data = self.to_dict()
             data['updated_at'] = datetime.now().isoformat()
+            print(f"📄 [RESEARCH SESSION] Data to save: {data}")
             
             result = mongo_db.research_sessions.update_one(
                 {'session_id': self.session_id},
                 {'$set': data},
                 upsert=True
             )
+            print(f"✅ [RESEARCH SESSION] Save result: {result}")
             return result
         except Exception as e:
+            print(f"❌ [RESEARCH SESSION] Error saving research session: {e}")
             current_app.logger.error(f"Error saving research session: {e}")
             raise e
 

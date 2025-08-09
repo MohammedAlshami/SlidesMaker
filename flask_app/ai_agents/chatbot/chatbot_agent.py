@@ -1,9 +1,11 @@
 import json
 import logging
 from typing import Dict, Any, List
+from datetime import datetime
 from openai import OpenAI
 from ..base_agent import BaseAgent
 from flask import current_app
+from flask_app.models.conversation import Conversation
 from .agent_prompt import CHATBOT_PROMPT
 
 class ChatbotAgent(BaseAgent):
@@ -40,6 +42,17 @@ class ChatbotAgent(BaseAgent):
             
             # Parse structured response
             parsed_response = self._parse_structured_response(response)
+            
+            # Ensure proper message categorization
+            if parsed_response.get('actions', {}).get('startResearch'):
+                parsed_response['type'] = 'research'
+            elif parsed_response.get('actions', {}).get('startGeneration'):
+                parsed_response['type'] = 'presentation'
+            else:
+                parsed_response['type'] = 'normal'
+            
+            # Save messages to database for session persistence
+            self._save_messages_to_database(session_id, message, parsed_response.get('message', ''), input_data.get('user_email', 'anonymous@example.com'))
             
             self.log_info(f"Chat response generated: type={parsed_response.get('type')}")
             
@@ -189,4 +202,40 @@ class ChatbotAgent(BaseAgent):
                     'audience': None,
                     'isDirectRequest': False
                 }
-            } 
+            }
+    
+    def _save_messages_to_database(self, session_id: str, user_message: str, assistant_message: str, user_email: str):
+        """Save messages to database for session persistence"""
+        try:
+            # Find or create conversation
+            conversation = Conversation.find_one(session_id, user_email)
+            if not conversation:
+                # Create new conversation
+                title = user_message[:50] + "..." if len(user_message) > 50 else user_message
+                conversation = Conversation(
+                    session_id=session_id,
+                    user_email=user_email,
+                    title=title
+                )
+            
+            # Add user message
+            conversation.messages.append({
+                'role': 'user',
+                'content': user_message,
+                'timestamp': datetime.now()
+            })
+            
+            # Add assistant message
+            conversation.messages.append({
+                'role': 'assistant',
+                'content': assistant_message,
+                'timestamp': datetime.now()
+            })
+            
+            # Save to database
+            conversation.save()
+            self.log_info(f"Saved messages to database for session {session_id}")
+            
+        except Exception as e:
+            self.log_error(f"Failed to save messages to database: {e}")
+            # Don't fail the entire request if saving fails 

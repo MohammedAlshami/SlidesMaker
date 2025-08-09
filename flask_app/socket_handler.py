@@ -134,11 +134,52 @@ class SocketHandler:
         """Execute research in background and emit progress updates"""
         try:
             logger.info(f"🔬 Starting research execution for session {session_id}")
+            print(f"🔬 Starting research execution for session {session_id}")
+            print(f"🔬 Topic: {topic}")
+            print(f"🔬 Context: {context}")
+            print(f"🔬 User email: {user_email}")
             
             # Use Flask app context for emit operations
             with self.app.app_context():
+                # Import ResearchSession model
+                from flask_app.models.research_session import ResearchSession
+                
+                # Create or find research session in database
+                research_session = ResearchSession.find_one(session_id, user_email)
+                if not research_session:
+                    print(f"🔬 Creating new research session for {session_id}")
+                    try:
+                        research_session = ResearchSession(
+                            session_id=session_id,
+                            user_email=user_email,
+                            topic=topic
+                        )
+                        save_result = research_session.save()
+                        print(f"✅ Research session created: {session_id}, save result: {save_result}")
+                    except Exception as save_error:
+                        print(f"❌ Error creating research session: {save_error}")
+                        import traceback
+                        print(f"❌ TRACEBACK: {traceback.format_exc()}")
+                        # Continue without research session
+                        research_session = None
+                else:
+                    print(f"🔬 Found existing research session: {session_id}")
+                
+                # Check if session exists in active_sessions
+                if session_id not in self.active_sessions:
+                    print(f"⚠️ Session {session_id} not found in active_sessions, creating it")
+                    self.active_sessions[session_id] = {
+                        'client_sid': None,
+                        'topic': topic,
+                        'status': 'starting',
+                        'start_time': datetime.now()
+                    }
+                
                 # Update status to in progress
                 self.active_sessions[session_id]['status'] = 'in_progress'
+                if research_session:
+                    research_session.update_status('in_progress')
+                
                 self.socketio.emit('research_progress', {
                     'session_id': session_id,
                     'status': 'in_progress',
@@ -165,12 +206,18 @@ class SocketHandler:
                 # Get response from research agent
                 import asyncio
                 try:
+                    print(f"🔬 [SOCKET HANDLER] About to call research agent with input_data: {input_data}")
                     # Create a new event loop for this thread
                     loop = asyncio.new_event_loop()
                     asyncio.set_event_loop(loop)
+                    print(f"🔬 [SOCKET HANDLER] Created event loop, calling research agent...")
                     result = loop.run_until_complete(self.research_agent.process(input_data))
+                    print(f"🔬 [SOCKET HANDLER] Research agent returned: {result}")
                 except Exception as e:
                     logger.error(f"Error in async research processing: {e}")
+                    print(f"❌ [SOCKET HANDLER] Research agent error: {e}")
+                    import traceback
+                    print(f"❌ [SOCKET HANDLER] TRACEBACK: {traceback.format_exc()}")
                     result = {
                         'error': 'Failed to process research',
                         'success': False,
@@ -178,7 +225,25 @@ class SocketHandler:
                     }
                 
                 # Check if research was successful
+                print(f"🔬 [SOCKET HANDLER] Research agent result: {result}")
                 if result.get('success') and result.get('status') == 'completed':
+                    print(f"✅ [SOCKET HANDLER] Research completed successfully for session {session_id}")
+                    
+                    # Update research session with findings
+                    findings = {
+                        'summary': result.get('synthesis', {}).get('summary', 'Research completed successfully'),
+                        'key_findings': result.get('synthesis', {}).get('key_findings', ['Research findings available']),
+                        'sources': result.get('results', [{}])[0].get('sources', []) if result.get('results') else [],
+                        'recommendations': result.get('synthesis', {}).get('recommendations', ['Review the research findings'])
+                    }
+                    
+                    if research_session:
+                        research_session.update_findings(findings)
+                        research_session.update_status('completed')
+                        print(f"✅ Research session updated with findings: {session_id}")
+                    else:
+                        print(f"⚠️ No research session to update for {session_id}")
+                    
                     # Emit completion
                     self.socketio.emit('research_completed', {
                         'session_id': session_id,
@@ -186,16 +251,22 @@ class SocketHandler:
                         'results': result.get('results', []),
                         'total_sources': result.get('total_sources', 0),
                         'findings': {
-                            'summary': result.get('synthesis', {}).get('summary', 'Research completed successfully'),
-                            'keyFindings': result.get('synthesis', {}).get('key_findings', ['Research findings available']),
-                            'sources': result.get('results', [{}])[0].get('sources', []) if result.get('results') else [],
-                            'recommendations': result.get('synthesis', {}).get('recommendations', ['Review the research findings'])
+                            'summary': findings['summary'],
+                            'keyFindings': findings['key_findings'],
+                            'sources': findings['sources'],
+                            'recommendations': findings['recommendations']
                         }
                     }, room=session_id)
                     
                     # Update session status
                     self.active_sessions[session_id]['status'] = 'completed'
                 else:
+                    print(f"❌ [SOCKET HANDLER] Research failed for session {session_id}: {result.get('error', 'Unknown error')}")
+                    
+                    if research_session:
+                        # Update research session with error
+                        research_session.update_status('error')
+                    
                     # Emit error
                     error_msg = result.get('error', 'Research failed')
                     self.socketio.emit('research_error', {
@@ -207,6 +278,15 @@ class SocketHandler:
         except Exception as e:
             logger.error(f"❌ Research execution failed: {e}")
             with self.app.app_context():
+                # Try to update research session with error
+                try:
+                    from flask_app.models.research_session import ResearchSession
+                    research_session = ResearchSession.find_one(session_id, user_email)
+                    if research_session:
+                        research_session.update_status('error')
+                except Exception as update_error:
+                    logger.error(f"Failed to update research session status: {update_error}")
+                
                 self.socketio.emit('research_error', {
                     'session_id': session_id,
                     'error': str(e)
@@ -294,6 +374,34 @@ class SocketHandler:
                         'actions': response.get('actions', {}),
                         'metadata': response.get('metadata', {})
                     }, room=session_id)
+                    
+                    # Check if research should be started
+                    print(f"🔬 [SOCKET HANDLER] Checking research actions: {response.get('actions', {})}")
+                    if response.get('actions', {}).get('startResearch'):
+                        logger.info(f"🔬 Chat agent requested research start for session {session_id}")
+                        print(f"🔬 [SOCKET HANDLER] Research triggered for session {session_id}")
+                        topic = response.get('metadata', {}).get('topic', 'Research topic')
+                        context = f"Researching for presentation: {response_text}"
+                        print(f"🔬 [SOCKET HANDLER] Topic: {topic}, Context: {context}")
+                        
+                        # Initialize session in active_sessions if not exists
+                        if session_id not in self.active_sessions:
+                            self.active_sessions[session_id] = {
+                                'client_sid': None,  # Will be set by the background task
+                                'topic': topic,
+                                'status': 'starting',
+                                'start_time': datetime.now()
+                            }
+                        
+                        # Start research in background
+                        print(f"🔬 [SOCKET HANDLER] Starting research background task...")
+                        self.socketio.start_background_task(
+                            self._execute_research_background,
+                            session_id, topic, context, user_email
+                        )
+                        print(f"🔬 [SOCKET HANDLER] Research background task started")
+                    else:
+                        print(f"🔬 [SOCKET HANDLER] No research triggered - startResearch: {response.get('actions', {}).get('startResearch')}")
                 
         except Exception as e:
             logger.error(f"❌ Chat streaming failed: {e}")

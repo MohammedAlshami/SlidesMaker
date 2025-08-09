@@ -345,7 +345,7 @@ async function runChatFlowTest() {
     console.log('📱 Navigating to chat page...');
     
     // Go directly to chat page (bypassing login)
-    await page.goto(`${TEST_CONFIG.baseUrl}/`, {
+    await page.goto(`${TEST_CONFIG.baseUrl}/chat`, {
       waitUntil: 'networkidle2',
       timeout: TEST_CONFIG.timeout
     });

@@ -54,10 +54,12 @@ function HomeContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string>('');
   const [researchFindings, setResearchFindings] = useState<any>(null);
+  const [researchData, setResearchData] = useState<any>(null);
   const [showResearchCanvas, setShowResearchCanvas] = useState(false);
   const [academicMode, setAcademicMode] = useState(false);
   const [researchSessionId, setResearchSessionId] = useState<string>('');
   const [researchTopic, setResearchTopic] = useState<string>('');
+  const [activeResearchSessions, setActiveResearchSessions] = useState<Set<string>>(new Set());
   
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [messagesLoaded, setMessagesLoaded] = useState(false);
@@ -124,7 +126,7 @@ function HomeContent() {
         content: data.full_response,
         timestamp: new Date(),
         type: 'message',
-        messageType: 'normal'
+        messageType: data.metadata?.type || 'normal'
       };
       
       setMessages(prev => [...prev, assistantMessage]);
@@ -137,6 +139,9 @@ function HomeContent() {
         const topic = data.metadata?.topic || 'Research topic';
         setResearchSessionId(sessionId);
         setResearchTopic(topic);
+        
+        // Track this research session
+        setActiveResearchSessions(prev => new Set([...prev, sessionId]));
         
         // Add research progress message
         const researchProgressMessage: Message = {
@@ -272,6 +277,200 @@ function HomeContent() {
           type: 'message',
           messageType: 'normal'
         }));
+        
+        // Check if there were any research activities in this session
+        const hasResearchMessages = convertedMessages.some(msg => 
+          msg.content && (
+            msg.content.toLowerCase().includes('research') ||
+            msg.content.toLowerCase().includes('researching') ||
+            msg.content.toLowerCase().includes('found') ||
+            msg.content.toLowerCase().includes('sources')
+          )
+        );
+        
+        // If there were research messages, check if we need to restore research state
+        if (hasResearchMessages) {
+          console.log('🔬 Found research messages in session, checking for research state...');
+          
+          // Try to get research session data from the backend
+          try {
+            const researchResponse = await fetch(`${config.backend.baseUrl}/api/v1/research/sessions/${sessionId}?user_email=${config.defaultUser.email}`);
+            
+            if (researchResponse.ok) {
+              const researchData = await researchResponse.json();
+              console.log('🔬 Found research session data:', researchData);
+              
+              if (researchData.status === 'completed' && researchData.findings) {
+                console.log('✅ Research was completed, restoring research state...');
+                
+                // Restore research findings
+                setResearchFindings({
+                  summary: researchData.findings.summary || 'Research completed successfully',
+                  keyFindings: researchData.findings.key_findings || ['Research findings available'],
+                  sources: researchData.findings.sources || [],
+                  recommendations: researchData.findings.recommendations || ['Review the research findings']
+                });
+                
+                // Add a research progress indicator message to show the "Open Canvas" button
+                const researchProgressMessage: Message = {
+                  role: 'system',
+                  content: 'Research completed successfully',
+                  timestamp: new Date(),
+                  type: 'research-progress',
+                  messageType: 'research',
+                  progressData: {
+                    sessionId: sessionId,
+                    status: 'completed'
+                  }
+                };
+                
+                // Insert the research progress message after the last research-related message
+                const lastResearchIndex = convertedMessages.findLastIndex(msg =>
+                  msg.content && msg.content.toLowerCase().includes('research')
+                );
+                
+                if (lastResearchIndex >= 0) {
+                  convertedMessages.splice(lastResearchIndex + 1, 0, researchProgressMessage);
+                } else {
+                  convertedMessages.push(researchProgressMessage);
+                }
+              } else if (researchData.status === 'pending' || researchData.status === 'in_progress') {
+                console.log('⏳ Research is still in progress, adding progress indicator...');
+                
+                // Add a research progress indicator message for ongoing research
+                const researchProgressMessage: Message = {
+                  role: 'system',
+                  content: 'Research in progress...',
+                  timestamp: new Date(),
+                  type: 'research-progress',
+                  messageType: 'research',
+                  progressData: {
+                    sessionId: sessionId,
+                    status: researchData.status
+                  }
+                };
+                
+                // Insert the research progress message after the last research-related message
+                const lastResearchIndex = convertedMessages.findLastIndex(msg =>
+                  msg.content && msg.content.toLowerCase().includes('research')
+                );
+                
+                if (lastResearchIndex >= 0) {
+                  convertedMessages.splice(lastResearchIndex + 1, 0, researchProgressMessage);
+                } else {
+                  convertedMessages.push(researchProgressMessage);
+                }
+                
+                // Add to active research sessions
+                setActiveResearchSessions(prev => {
+                  const newSet = new Set(prev);
+                  newSet.add(sessionId);
+                  return newSet;
+                });
+              }
+            } else {
+              console.log('⚠️ No research session found, checking message content for completion...');
+              
+              // Fallback to checking message content for research completion
+              const researchCompletionMessages = convertedMessages.filter(msg =>
+                msg.content && (
+                  msg.content.toLowerCase().includes('research completed') ||
+                  msg.content.toLowerCase().includes('found') ||
+                  msg.content.toLowerCase().includes('sources')
+                )
+              );
+              
+              if (researchCompletionMessages.length > 0) {
+                console.log('✅ Found research completion messages, restoring research state...');
+                
+                // Find the research topic from the messages
+                const researchTopic = findResearchTopic(convertedMessages);
+                
+                // Restore research findings and state
+                setResearchFindings({
+                  summary: 'Research completed successfully',
+                  keyFindings: ['Research findings available'],
+                  sources: [],
+                  recommendations: ['Review the research findings']
+                });
+                
+                // Add a research progress indicator message to show the "Open Canvas" button
+                const researchProgressMessage: Message = {
+                  role: 'system',
+                  content: 'Research completed successfully',
+                  timestamp: new Date(),
+                  type: 'research-progress',
+                  messageType: 'research',
+                  progressData: {
+                    sessionId: sessionId,
+                    status: 'completed'
+                  }
+                };
+                
+                // Insert the research progress message after the last research-related message
+                const lastResearchIndex = convertedMessages.findLastIndex(msg =>
+                  msg.content && msg.content.toLowerCase().includes('research')
+                );
+                
+                if (lastResearchIndex >= 0) {
+                  convertedMessages.splice(lastResearchIndex + 1, 0, researchProgressMessage);
+                } else {
+                  convertedMessages.push(researchProgressMessage);
+                }
+              }
+            }
+          } catch (researchError) {
+            console.error('❌ Error fetching research session:', researchError);
+            
+            // Fallback to checking message content for research completion
+            const researchCompletionMessages = convertedMessages.filter(msg =>
+              msg.content && (
+                msg.content.toLowerCase().includes('research completed') ||
+                msg.content.toLowerCase().includes('found') ||
+                msg.content.toLowerCase().includes('sources')
+              )
+            );
+            
+            if (researchCompletionMessages.length > 0) {
+              console.log('✅ Found research completion messages, restoring research state...');
+              
+              // Find the research topic from the messages
+              const researchTopic = findResearchTopic(convertedMessages);
+              
+              // Restore research findings and state
+              setResearchFindings({
+                summary: 'Research completed successfully',
+                keyFindings: ['Research findings available'],
+                sources: [],
+                recommendations: ['Review the research findings']
+              });
+              
+              // Add a research progress indicator message to show the "Open Canvas" button
+              const researchProgressMessage: Message = {
+                role: 'system',
+                content: 'Research completed successfully',
+                timestamp: new Date(),
+                type: 'research-progress',
+                messageType: 'research',
+                progressData: {
+                  sessionId: sessionId,
+                  status: 'completed'
+                }
+              };
+              
+              // Insert the research progress message after the last research-related message
+              const lastResearchIndex = convertedMessages.findLastIndex(msg =>
+                msg.content && msg.content.toLowerCase().includes('research')
+              );
+              
+              if (lastResearchIndex >= 0) {
+                convertedMessages.splice(lastResearchIndex + 1, 0, researchProgressMessage);
+              } else {
+                convertedMessages.push(researchProgressMessage);
+              }
+            }
+          }
+        }
         
         setMessages(convertedMessages);
         setMessagesLoaded(true);
@@ -452,6 +651,29 @@ function HomeContent() {
   const handleResearchComplete = (findings: any) => {
     console.log('🔬 Research completed:', findings);
     setResearchFindings(findings);
+    setResearchData({ status: 'completed', findings });
+    
+    // Update the research progress indicator to show completion
+    // Don't remove it - let it persist to show the "Open Canvas" button
+    setMessages(prev => prev.map(msg => {
+      if (msg.type === 'research-progress') {
+        return {
+          ...msg,
+          progressData: {
+            ...msg.progressData,
+            status: 'completed'
+          }
+        };
+      }
+      return msg;
+    }));
+    
+    // Mark research session as completed but keep it tracked
+    setActiveResearchSessions(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(sessionId); // Remove from active sessions
+      return newSet;
+    });
     
     // Add research completion message
     const completionMessage: Message = {
@@ -467,8 +689,26 @@ function HomeContent() {
   const handleResearchError = (error: any) => {
     console.error('❌ Research error:', error);
     
-    // Remove research progress message
-    setMessages(prev => prev.filter(msg => msg.type !== 'research-progress'));
+    // Mark research session as failed
+    setActiveResearchSessions(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(sessionId);
+      return newSet;
+    });
+    
+    // Update research progress indicator to show error
+    setMessages(prev => prev.map(msg => {
+      if (msg.type === 'research-progress') {
+        return {
+          ...msg,
+          progressData: {
+            ...msg.progressData,
+            status: 'error'
+          }
+        };
+      }
+      return msg;
+    }));
     
     // Add error message
     const errorMessage: Message = {
@@ -513,6 +753,20 @@ function HomeContent() {
       messageType: 'normal'
     };
     setMessages(prev => [...prev, errorMessage]);
+  };
+
+  const findResearchTopic = (messages: Message[]): string => {
+    // Look for research-related messages to extract the topic
+    for (const msg of messages) {
+      if (msg.content && msg.content.toLowerCase().includes('research')) {
+        // Try to extract topic from research messages
+        const researchMatch = msg.content.match(/research(?:ing)?\s+(.+?)(?:\s|\.|$)/i);
+        if (researchMatch) {
+          return researchMatch[1].trim();
+        }
+      }
+    }
+    return 'Research topic';
   };
 
   const formatMessageContent = (content: string) => {
@@ -564,10 +818,15 @@ function HomeContent() {
                 {messages.map((message, index) => {
                   // Handle progress indicators
                   if (message.type === 'research-progress') {
+                    // Check if this is a completed research session (either active or restored)
+                    const isCompletedResearch = message.progressData?.status === 'completed' || 
+                                             researchData?.status === 'completed' ||
+                                             activeResearchSessions.has(sessionId);
+                    
                     return (
                       <div key={index} className="mb-6">
                         <ResearchProgressIndicator
-                          isVisible={true}
+                          isVisible={isCompletedResearch}
                           sessionId={researchSessionId || sessionId}
                           topic={researchTopic}
                           onComplete={handleResearchComplete}
@@ -647,12 +906,7 @@ function HomeContent() {
                     </div>
                   </div>
                 )}
-                {/* Debug info */}
-                {process.env.NODE_ENV === 'development' && (
-                  <div className="text-xs text-gray-500 mb-2">
-                    Debug: isLoading={isLoading.toString()}, isStreaming={isStreaming.toString()}
-                  </div>
-                )}
+
                 
                 <div ref={messagesEndRef} />
                 

@@ -127,6 +127,49 @@ export default function ResearchProgressIndicator({
     };
   }, [isVisible, sessionId]);
 
+  // Don't hide the component when research is completed
+  // Keep it visible to show the "Open Canvas" button
+  if (!isVisible && researchData?.status !== 'completed') {
+    return null;
+  }
+
+  // If this is a restored research session, show the completed state
+  if (isVisible && !researchData && topic) {
+    return (
+      <div className="flex justify-start fade-in w-full" data-testid="research-progress" data-status="completed">
+        <div className="w-full p-4 rounded-2xl bg-white border border-gray-100 text-gray-900">
+          <div className="flex items-start justify-between">
+            <div className="flex items-start">
+              <div className="w-6 h-6 mr-3 mt-1 flex-shrink-0">
+                <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+                  <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+              </div>
+              <div className="flex-1">
+                <h4 className="font-semibold text-gray-900 mb-2">
+                  Research complete!
+                </h4>
+                <div className="text-sm text-gray-600">
+                  Research for "{topic}" has been completed successfully.
+                </div>
+              </div>
+            </div>
+            {onOpenCanvas && (
+              <button
+                onClick={onOpenCanvas}
+                className="ml-4 px-4 py-2 bg-yellow-400 text-black font-medium rounded-lg hover:bg-yellow-500 transition-colors"
+              >
+                {isCanvasOpen ? 'Close Canvas' : 'Open Canvas'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Timer effect to update elapsed time
   useEffect(() => {
     if (!startTime) return;
@@ -142,7 +185,8 @@ export default function ResearchProgressIndicator({
 
 
 
-  if (!isVisible) {
+  // Always show if research is completed, even if not currently visible
+  if (!isVisible && researchData?.status !== 'completed') {
     return null;
   }
 
@@ -161,7 +205,7 @@ export default function ResearchProgressIndicator({
     // Check if we have elapsed time but no data - this means research might be completed
     if (elapsedTime > 2) { // If more than 2 seconds have passed, assume completion
       return (
-        <div className="flex justify-start fade-in w-full">
+        <div className="flex justify-start fade-in w-full" data-testid="research-progress" data-status="completed">
           <div className="w-full p-4 rounded-2xl bg-white border border-gray-100 text-gray-900">
             <div className="flex items-start justify-between">
               <div className="flex items-start">
@@ -196,7 +240,7 @@ export default function ResearchProgressIndicator({
     }
 
     return (
-      <div className="flex justify-start fade-in w-full">
+      <div className="flex justify-start fade-in w-full" data-testid="research-progress" data-status="in_progress">
         <div className="w-full p-4 rounded-2xl bg-white border border-gray-100 text-gray-900">
           <div className="flex items-start">
             <div className="w-6 h-6 mr-3 mt-1 flex-shrink-0">
@@ -221,7 +265,7 @@ export default function ResearchProgressIndicator({
   // Check if research is completed but we don't have detailed data
   if (researchData.status === 'completed' && !researchData.results) {
     return (
-      <div className="flex justify-start fade-in w-full">
+      <div className="flex justify-start fade-in w-full" data-testid="research-progress" data-status="completed">
         <div className="w-full p-4 rounded-2xl bg-white border border-gray-100 text-gray-900">
           <div className="flex items-start justify-between">
             <div className="flex items-start">
@@ -258,7 +302,7 @@ export default function ResearchProgressIndicator({
   const progress = researchData.progress;
 
   return (
-    <div className="flex justify-start fade-in w-full">
+    <div className="flex justify-start fade-in w-full" data-testid="research-progress" data-status={researchData.status}>
       <div className="w-full p-4 rounded-2xl bg-white border border-gray-100 text-gray-900">
         <div className="flex items-start">
           <div className="w-6 h-6 mr-3 mt-1 flex-shrink-0">
@@ -341,14 +385,20 @@ export default function ResearchProgressIndicator({
             </div>
 
             {/* Results Summary */}
-            {researchData.status === 'completed' && researchData.results && (
+            {researchData.status === 'completed' && (
               <div className="mt-4 p-3 bg-green-50 rounded-lg">
                 <div className="text-sm text-green-800 font-medium mb-2">
                   Research Complete!
                 </div>
                 <div className="text-xs text-green-700 space-y-1">
-                  <div>• Found {researchData.results.totalSources} sources</div>
-                  <div>• Research findings saved to chat</div>
+                  {researchData.results ? (
+                    <>
+                      <div>• Found {researchData.results.totalSources} sources</div>
+                      <div>• Research findings saved to chat</div>
+                    </>
+                  ) : (
+                    <div>• Research completed successfully</div>
+                  )}
                 </div>
                 {onOpenCanvas && (
                   <button
