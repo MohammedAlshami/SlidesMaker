@@ -1,0 +1,23 @@
+aws_region     = "us-east-1"
+project_name   = "slidesmaker"
+environment    = "dev"
+
+# After you push an image, update this to the ECR URL:tag
+container_image    = "111122223333.dkr.ecr.us-east-1.amazonaws.com/slidesmaker-dev:latest"
+container_port     = 5000
+health_check_path  = "/health"
+
+desired_count = 1
+min_capacity = 1
+max_capacity = 4
+
+# Traffic-based by default. Alternatives: "CPUUtilization" or "MemoryUtilization"
+autoscaling_metric = "ALBRequestCountPerTarget"
+target_value       = 100
+
+# Example env vars for Flask
+# environment_variables = {
+#   FLASK_ENV = "production"
+#   PORT      = "5000"
+# }
+

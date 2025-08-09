@@ -1,0 +1,171 @@
+{
+  "navigation": {
+    "chat": "Chat",
+    "pricing": "Preise",
+    "demo": "Demo",
+    "features": "Funktionen",
+    "login": "Anmelden",
+    "tryUsOut": "Testen Sie uns"
+  },
+  "hero": {
+    "title": "Verwandeln Sie Ihre Ideen in beeindruckende Folien, angetrieben von",
+    "titleHighlight": "KI-Agenten",
+    "subtitle": "Verbessern Sie Ihre akademischen Präsentationen mit KI-gestützter Forschung und professionellem Design.",
+    "cta": "Testen Sie uns"
+  },
+  "pricing": {
+    "title": "Einfache, transparente Preise",
+    "subtitle": "Wählen Sie den Plan, der zu Ihnen passt. Alle Pläne beinhalten unsere Kern-KI-Funktionen.",
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "yearlyDiscount": "20% Rabatt",
+    "mostPopular": "Am beliebtesten",
+    "contactSales": "Fragen zu den Preisen?",
+    "contactSalesLink": "Kontaktieren Sie unser Verkaufsteam",
+    "plans": {
+      "free": {
+        "name": "Kostenlos",
+        "description": "Perfekt zum Einstieg",
+        "price": "Kostenlos",
+        "cta": "Kostenlos starten",
+        "features": [
+          "5 Präsentationen pro Monat",
+          "Basis-KI-Agenten",
+          "Standard-Vorlagen",
+          "Community-Support",
+          "Export zu PDF"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Für Profis und Teams",
+        "cta": "Abonnieren",
+        "features": [
+          "Unbegrenzte Präsentationen",
+          "Erweiterte KI-Agenten",
+          "Premium-Vorlagen",
+          "Prioritäts-Support",
+          "Export zu PowerPoint",
+          "Individuelle Markierung",
+          "Analytics-Dashboard",
+          "Team-Zusammenarbeit"
+        ]
+      },
+      "enterprise": {
+        "name": "Unternehmen",
+        "description": "Für große Organisationen",
+        "cta": "Verkauf kontaktieren",
+        "features": [
+          "Alles aus Pro",
+          "Unbegrenzte Plätze",
+          "Individuelles KI-Training",
+          "Dedizierter Support",
+          "SSO-Integration",
+          "Erweiterte Sicherheit",
+          "Individuelle Integrationen",
+          "On-Premise-Bereitstellung"
+        ]
+      }
+    }
+  },
+  "features": {
+    "title": "Entdecken Sie die Kraft von KI-gesteuerten Präsentationen",
+    "subtitle": "Erkunden Sie, wie Presli die Art und Weise verändert, wie Sie akademische Präsentationen mit intelligenten KI-Agenten erstellen.",
+    "cards": {
+      "research": {
+        "category": "KI-gesteuerte Forschung",
+        "title": "Transformieren Sie Ihre Forschung in überzeugende Präsentationen",
+        "content": "Unsere KI-Agenten analysieren Ihre Forschungsthemen, sammeln relevante Informationen und erstellen umfassende Präsentationsumrisse, die Ihr Publikum fesseln.",
+        "features": {
+          "contentAnalysis": {
+            "title": "Intelligente Inhaltsanalyse",
+            "description": "KI-gesteuerte Forschung und Inhaltsgenerierung"
+          },
+          "academicFocus": {
+            "title": "Akademischer Fokus",
+            "description": "Spezialisiert für akademische Präsentationen"
+          }
+        }
+      },
+      "design": {
+        "category": "Professionelles Design",
+        "title": "Erstellen Sie beeindruckende Visuals mit KI-Unterstützung",
+        "content": "Generieren Sie professionelle Folien mit modernen Designvorlagen, intelligenten Layout-Vorschlägen und automatischen visuellen Verbesserungen.",
+        "features": {
+          "templates": {
+            "title": "Moderne Vorlagen",
+            "description": "Zeitgenössische Designvorlagen"
+          },
+          "layouts": {
+            "title": "Intelligente Layouts",
+            "description": "KI-gesteuerte Layout-Vorschläge"
+          }
+        }
+      },
+      "academic": {
+        "category": "Akademische Exzellenz",
+        "title": "Verbessern Sie Ihre akademischen Präsentationen",
+        "content": "Speziell für den akademischen Gebrauch entwickelt, hilft Presli Forschern, Professoren und Studenten dabei, beeindruckende Präsentationen zu erstellen, die herausstechen.",
+        "features": {
+          "researchIntegration": {
+            "title": "Forschungsintegration",
+            "description": "Nahtlose Forschungsarbeitsablauf-Integration"
+          },
+          "academicTemplates": {
+            "title": "Akademische Vorlagen",
+            "description": "Spezialisierte akademische Präsentationsvorlagen"
+          }
+        }
+      },
+      "collaboration": {
+        "category": "KI-Kollaboration",
+        "title": "Kollaborieren Sie mit intelligenten KI-Agenten",
+        "content": "Arbeiten Sie mit KI-Agenten zusammen, die Ihre Bedürfnisse verstehen, Echtzeit-Feedback bieten und Ihnen helfen, die perfekte Präsentation zu erstellen.",
+        "features": {
+          "aiCollaboration": {
+            "title": "KI-Kollaboration",
+            "description": "Intelligente KI-Agent-Kollaboration"
+          },
+          "realTimeFeedback": {
+            "title": "Echtzeit-Feedback",
+            "description": "Sofortiges Feedback und Vorschläge"
+          }
+        }
+      }
+    }
+  },
+  "bottomCta": {
+    "title": "Bereit, Ihre Präsentationen zu transformieren?",
+    "subtitle": "Schließen Sie sich Tausenden von Nutzern an, die bereits beeindruckende Präsentationen mit Presli erstellen.",
+    "cta": "Heute beginnen"
+  },
+  "footer": {
+    "tagline": "Transformieren Sie Ihre Ideen in beeindruckende Präsentationen mit KI-gesteuerter Unterstützung.",
+    "sections": {
+      "product": {
+        "title": "Produkt",
+        "links": {
+          "templates": "Vorlagen",
+          "demo": "Demo"
+        }
+      },
+      "company": {
+        "title": "Unternehmen",
+        "links": {
+          "about": "Über uns",
+          "contact": "Kontakt",
+          "privacy": "Datenschutz"
+        }
+      },
+      "support": {
+        "title": "Support",
+        "links": {
+          "help": "Hilfe",
+          "docs": "Dokumentation",
+          "status": "Status"
+        }
+      }
+    },
+    "copyright": "© 2024 Presli. Alle Rechte vorbehalten."
+  }
+} 

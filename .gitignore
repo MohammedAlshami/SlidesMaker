@@ -1,0 +1,66 @@
+# Dependencies
+/node_modules
+node_modules/
+
+# Next.js
+.next/
+.vercel
+
+# Environment
+slidenv/
+/slidenv
+slidenv
+
+# Office files
+.pptx
+.ppt
+.docx
+.pdf
+
+# Build outputs
+dist/
+build/
+out/
+
+# Cache directories
+.cache/
+*.cache
+
+# Logs
+*.log
+logs/
+
+# Test outputs
+test_results/
+tests/test-*.json
+tests/test-*.png
+
+# Generated files
+generated_html/
+flask_app/*_presentation/
+flask_app/*_pdf_test/
+flask_app/*_slides_test/
+
+# Temporary files
+tempalate 1/
+tempalate*/
+
+# IDE
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# OS
+.DS_Store
+Thumbs.db
+
+
+
+/__pycache__

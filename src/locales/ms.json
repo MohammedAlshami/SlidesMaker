@@ -1,0 +1,171 @@
+{
+  "navigation": {
+    "chat": "Sembang",
+    "pricing": "Harga",
+    "demo": "Demo",
+    "features": "Ciri-ciri",
+    "login": "Log masuk",
+    "tryUsOut": "Cuba kami"
+  },
+  "hero": {
+    "title": "Ubah idea anda menjadi slaid yang menakjubkan, dikuasakan oleh",
+    "titleHighlight": "agen AI",
+    "subtitle": "Tingkatkan pembentangan akademik anda dengan penyelidikan berkuasa AI dan reka bentuk profesional.",
+    "cta": "Cuba kami"
+  },
+  "pricing": {
+    "title": "Harga mudah dan telus",
+    "subtitle": "Pilih pelan yang sesuai untuk anda. Semua pelan termasuk ciri-ciri teras berkuasa AI kami.",
+    "monthly": "Bulanan",
+    "yearly": "Tahunan",
+    "yearlyDiscount": "Diskaun 20%",
+    "mostPopular": "Paling Popular",
+    "contactSales": "Soalan tentang harga?",
+    "contactSalesLink": "Hubungi pasukan jualan kami",
+    "plans": {
+      "free": {
+        "name": "Percuma",
+        "description": "Sempurna untuk memulakan",
+        "price": "Percuma",
+        "cta": "Mulakan Percuma",
+        "features": [
+          "5 pembentangan sebulan",
+          "Agen AI asas",
+          "Templat standard",
+          "Sokongan komuniti",
+          "Eksport ke PDF"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Untuk profesional dan pasukan",
+        "cta": "Langgan",
+        "features": [
+          "Pembentangan tanpa had",
+          "Agen AI lanjutan",
+          "Templat premium",
+          "Sokongan keutamaan",
+          "Eksport ke PowerPoint",
+          "Pengecaman jenama tersuai",
+          "Papan pemuka analitik",
+          "Kerjasama pasukan"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "Untuk organisasi besar",
+        "cta": "Bercakap dengan Jualan",
+        "features": [
+          "Semua dalam Pro",
+          "Tempat duduk tanpa had",
+          "Latihan AI tersuai",
+          "Sokongan khusus",
+          "Integrasi SSO",
+          "Keselamatan lanjutan",
+          "Integrasi tersuai",
+          "Penyebaran on-premise"
+        ]
+      }
+    }
+  },
+  "features": {
+    "title": "Temui kuasa pembentangan yang didorong oleh AI",
+    "subtitle": "Jelajahi bagaimana Presli mengubah cara anda mencipta pembentangan akademik dengan agen AI pintar.",
+    "cards": {
+      "research": {
+        "category": "Penyelidikan Berkuasa AI",
+        "title": "Ubah penyelidikan anda menjadi pembentangan yang menarik",
+        "content": "Agen AI kami menganalisis topik penyelidikan anda, mengumpul maklumat yang relevan, dan mencipta garis besar pembentangan yang komprehensif yang memikat penonton anda.",
+        "features": {
+          "contentAnalysis": {
+            "title": "Analisis Kandungan Pintar",
+            "description": "Penyelidikan berkuasa AI dan penjanaan kandungan"
+          },
+          "academicFocus": {
+            "title": "Fokus Akademik",
+            "description": "Khusus untuk pembentangan akademik"
+          }
+        }
+      },
+      "design": {
+        "category": "Reka Bentuk Profesional",
+        "title": "Cipta visual yang menakjubkan dengan bantuan AI",
+        "content": "Jana slaid profesional dengan templat reka bentuk moden, cadangan susun atur pintar, dan penambahbaikan visual automatik.",
+        "features": {
+          "templates": {
+            "title": "Templat Moden",
+            "description": "Templat reka bentuk kontemporari"
+          },
+          "layouts": {
+            "title": "Susun Atur Pintar",
+            "description": "Cadangan susun atur berkuasa AI"
+          }
+        }
+      },
+      "academic": {
+        "category": "Kecemerlangan Akademik",
+        "title": "Tingkatkan pembentangan akademik anda",
+        "content": "Direka khusus untuk penggunaan akademik, Presli membantu penyelidik, profesor, dan pelajar mencipta pembentangan yang berkesan yang menonjol.",
+        "features": {
+          "researchIntegration": {
+            "title": "Integrasi Penyelidikan",
+            "description": "Integrasi aliran kerja penyelidikan yang lancar"
+          },
+          "academicTemplates": {
+            "title": "Templat Akademik",
+            "description": "Templat pembentangan akademik khusus"
+          }
+        }
+      },
+      "collaboration": {
+        "category": "Kolaborasi AI",
+        "title": "Bekerjasama dengan agen AI pintar",
+        "content": "Bekerja bersama agen AI yang memahami keperluan anda, memberikan maklum balas masa nyata, dan membantu anda mencipta pembentangan yang sempurna.",
+        "features": {
+          "aiCollaboration": {
+            "title": "Kolaborasi AI",
+            "description": "Kolaborasi agen AI pintar"
+          },
+          "realTimeFeedback": {
+            "title": "Maklum Balas Masa Nyata",
+            "description": "Maklum balas dan cadangan segera"
+          }
+        }
+      }
+    }
+  },
+  "bottomCta": {
+    "title": "Sedia untuk mengubah pembentangan anda?",
+    "subtitle": "Sertai ribuan pengguna yang sudah mencipta pembentangan menakjubkan dengan Presli.",
+    "cta": "Mulakan Hari Ini"
+  },
+  "footer": {
+    "tagline": "Ubah idea anda menjadi pembentangan menakjubkan dengan bantuan berkuasa AI.",
+    "sections": {
+      "product": {
+        "title": "Produk",
+        "links": {
+          "templates": "Templat",
+          "demo": "Demo"
+        }
+      },
+      "company": {
+        "title": "Syarikat",
+        "links": {
+          "about": "Tentang",
+          "contact": "Hubungi",
+          "privacy": "Privasi"
+        }
+      },
+      "support": {
+        "title": "Sokongan",
+        "links": {
+          "help": "Bantuan",
+          "docs": "Dokumentasi",
+          "status": "Status"
+        }
+      }
+    },
+    "copyright": "© 2024 Presli. Hak cipta terpelihara."
+  }
+} 

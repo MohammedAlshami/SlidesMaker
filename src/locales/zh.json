@@ -1,0 +1,171 @@
+{
+  "navigation": {
+    "chat": "聊天",
+    "pricing": "定价",
+    "demo": "演示",
+    "features": "功能",
+    "login": "登录",
+    "tryUsOut": "试用我们"
+  },
+  "hero": {
+    "title": "将您的想法转化为令人惊叹的幻灯片，由",
+    "titleHighlight": "AI代理",
+    "subtitle": "通过AI驱动的研究和专业设计提升您的学术演示。",
+    "cta": "试用我们"
+  },
+  "pricing": {
+    "title": "简单透明的定价",
+    "subtitle": "选择适合您的计划。所有计划都包含我们的核心AI驱动功能。",
+    "monthly": "月付",
+    "yearly": "年付",
+    "yearlyDiscount": "8折优惠",
+    "mostPopular": "最受欢迎",
+    "contactSales": "对定价有疑问？",
+    "contactSalesLink": "联系我们的销售团队",
+    "plans": {
+      "free": {
+        "name": "免费",
+        "description": "完美开始",
+        "price": "免费",
+        "cta": "免费开始",
+        "features": [
+          "每月5个演示",
+          "基础AI代理",
+          "标准模板",
+          "社区支持",
+          "导出为PDF"
+        ]
+      },
+      "pro": {
+        "name": "专业版",
+        "description": "适合专业人士和团队",
+        "cta": "订阅",
+        "features": [
+          "无限演示",
+          "高级AI代理",
+          "高级模板",
+          "优先支持",
+          "导出为PowerPoint",
+          "自定义品牌",
+          "分析仪表板",
+          "团队协作"
+        ]
+      },
+      "enterprise": {
+        "name": "企业版",
+        "description": "适合大型组织",
+        "cta": "联系销售",
+        "features": [
+          "包含专业版所有功能",
+          "无限席位",
+          "自定义AI训练",
+          "专属支持",
+          "SSO集成",
+          "高级安全",
+          "自定义集成",
+          "本地部署"
+        ]
+      }
+    }
+  },
+  "features": {
+    "title": "发现AI驱动演示文稿的强大功能",
+    "subtitle": "探索普雷斯利如何通过智能AI代理改变您创建学术演示的方式。",
+    "cards": {
+      "research": {
+        "category": "AI驱动研究",
+        "title": "将您的研究转化为引人入胜的演示文稿",
+        "content": "我们的AI代理分析您的研究主题，收集相关信息，并创建全面的演示文稿大纲，吸引您的观众。",
+        "features": {
+          "contentAnalysis": {
+            "title": "智能内容分析",
+            "description": "AI驱动的研究和内容生成"
+          },
+          "academicFocus": {
+            "title": "学术重点",
+            "description": "专为学术演示文稿设计"
+          }
+        }
+      },
+      "design": {
+        "category": "专业设计",
+        "title": "在AI协助下创建令人惊叹的视觉效果",
+        "content": "使用现代设计模板、智能布局建议和自动视觉增强功能生成专业幻灯片。",
+        "features": {
+          "templates": {
+            "title": "现代模板",
+            "description": "当代设计模板"
+          },
+          "layouts": {
+            "title": "智能布局",
+            "description": "AI驱动的布局建议"
+          }
+        }
+      },
+      "academic": {
+        "category": "学术卓越",
+        "title": "提升您的学术演示文稿",
+        "content": "专为学术使用而设计，普雷斯利帮助研究人员、教授和学生创建脱颖而出的有影响力演示。",
+        "features": {
+          "researchIntegration": {
+            "title": "研究集成",
+            "description": "无缝研究工作流程集成"
+          },
+          "academicTemplates": {
+            "title": "学术模板",
+            "description": "专业学术演示文稿模板"
+          }
+        }
+      },
+      "collaboration": {
+        "category": "AI协作",
+        "title": "与智能AI代理协作",
+        "content": "与理解您需求的AI代理一起工作，提供实时反馈，帮助您创建完美的演示文稿。",
+        "features": {
+          "aiCollaboration": {
+            "title": "AI协作",
+            "description": "智能AI代理协作"
+          },
+          "realTimeFeedback": {
+            "title": "实时反馈",
+            "description": "即时反馈和建议"
+          }
+        }
+      }
+    }
+  },
+  "bottomCta": {
+    "title": "准备好转变您的演示文稿了吗？",
+    "subtitle": "加入数千名已经在使用普雷斯利创建令人惊叹演示文稿的用户。",
+    "cta": "立即开始"
+  },
+  "footer": {
+    "tagline": "通过AI驱动的协助将您的想法转化为令人惊叹的演示文稿。",
+    "sections": {
+      "product": {
+        "title": "产品",
+        "links": {
+          "templates": "模板",
+          "demo": "演示"
+        }
+      },
+      "company": {
+        "title": "公司",
+        "links": {
+          "about": "关于",
+          "contact": "联系我们",
+          "privacy": "隐私"
+        }
+      },
+      "support": {
+        "title": "支持",
+        "links": {
+          "help": "帮助",
+          "docs": "文档",
+          "status": "状态"
+        }
+      }
+    },
+    "copyright": "© 2024 普雷斯利. 保留所有权利。"
+  }
+} 

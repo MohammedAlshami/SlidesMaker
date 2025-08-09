@@ -1,0 +1,171 @@
+{
+  "navigation": {
+    "chat": "Chat",
+    "pricing": "Tarifs",
+    "demo": "Démo",
+    "features": "Fonctionnalités",
+    "login": "Se connecter",
+    "tryUsOut": "Essayez-nous"
+  },
+  "hero": {
+    "title": "Transformez vos idées en diapositives époustouflantes, alimentées par",
+    "titleHighlight": "des agents IA",
+    "subtitle": "Élevez vos présentations académiques avec la recherche alimentée par l'IA et le design professionnel.",
+    "cta": "Essayez-nous"
+  },
+  "pricing": {
+    "title": "Tarification simple et transparente",
+    "subtitle": "Choisissez le plan qui vous convient. Tous les plans incluent nos fonctionnalités principales alimentées par l'IA.",
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "yearlyDiscount": "20% de réduction",
+    "mostPopular": "Le plus populaire",
+    "contactSales": "Des questions sur les tarifs ?",
+    "contactSalesLink": "Contactez notre équipe commerciale",
+    "plans": {
+      "free": {
+        "name": "Gratuit",
+        "description": "Parfait pour commencer",
+        "price": "Gratuit",
+        "cta": "Commencer gratuitement",
+        "features": [
+          "5 présentations par mois",
+          "Agents IA de base",
+          "Modèles standard",
+          "Support communautaire",
+          "Export vers PDF"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Pour les professionnels et les équipes",
+        "cta": "S'abonner",
+        "features": [
+          "Présentations illimitées",
+          "Agents IA avancés",
+          "Modèles premium",
+          "Support prioritaire",
+          "Export vers PowerPoint",
+          "Marque personnalisée",
+          "Tableau de bord analytique",
+          "Collaboration d'équipe"
+        ]
+      },
+      "enterprise": {
+        "name": "Entreprise",
+        "description": "Pour les grandes organisations",
+        "cta": "Parler aux ventes",
+        "features": [
+          "Tout dans Pro",
+          "Sièges illimités",
+          "Formation IA personnalisée",
+          "Support dédié",
+          "Intégration SSO",
+          "Sécurité avancée",
+          "Intégrations personnalisées",
+          "Déploiement sur site"
+        ]
+      }
+    }
+  },
+  "features": {
+    "title": "Découvrez la puissance des présentations alimentées par l'IA",
+    "subtitle": "Explorez comment Presli transforme la façon dont vous créez des présentations académiques avec des agents IA intelligents.",
+    "cards": {
+      "research": {
+        "category": "Recherche alimentée par l'IA",
+        "title": "Transformez vos recherches en présentations convaincantes",
+        "content": "Nos agents IA analysent vos sujets de recherche, rassemblent des informations pertinentes et créent des plans de présentation complets qui captivent votre auditoire.",
+        "features": {
+          "contentAnalysis": {
+            "title": "Analyse de contenu intelligente",
+            "description": "Recherche alimentée par l'IA et génération de contenu"
+          },
+          "academicFocus": {
+            "title": "Focus académique",
+            "description": "Spécialisé pour les présentations académiques"
+          }
+        }
+      },
+      "design": {
+        "category": "Design professionnel",
+        "title": "Créez des visuels époustouflants avec l'aide de l'IA",
+        "content": "Générez des diapositives professionnelles avec des modèles de design modernes, des suggestions de mise en page intelligentes et des améliorations visuelles automatisées.",
+        "features": {
+          "templates": {
+            "title": "Modèles modernes",
+            "description": "Modèles de design contemporains"
+          },
+          "layouts": {
+            "title": "Mises en page intelligentes",
+            "description": "Suggestions de mise en page alimentées par l'IA"
+          }
+        }
+      },
+      "academic": {
+        "category": "Excellence académique",
+        "title": "Élevez vos présentations académiques",
+        "content": "Conçu spécifiquement pour un usage académique, Presli aide les chercheurs, professeurs et étudiants à créer des présentations impactantes qui se démarquent.",
+        "features": {
+          "researchIntegration": {
+            "title": "Intégration de recherche",
+            "description": "Intégration fluide du flux de travail de recherche"
+          },
+          "academicTemplates": {
+            "title": "Modèles académiques",
+            "description": "Modèles de présentation académique spécialisés"
+          }
+        }
+      },
+      "collaboration": {
+        "category": "Collaboration IA",
+        "title": "Collaborez avec des agents IA intelligents",
+        "content": "Travaillez avec des agents IA qui comprennent vos besoins, fournissent des commentaires en temps réel et vous aident à créer la présentation parfaite.",
+        "features": {
+          "aiCollaboration": {
+            "title": "Collaboration IA",
+            "description": "Collaboration avec des agents IA intelligents"
+          },
+          "realTimeFeedback": {
+            "title": "Commentaires en temps réel",
+            "description": "Commentaires et suggestions instantanés"
+          }
+        }
+      }
+    }
+  },
+  "bottomCta": {
+    "title": "Prêt à transformer vos présentations ?",
+    "subtitle": "Rejoignez des milliers d'utilisateurs qui créent déjà des présentations époustouflantes avec Presli.",
+    "cta": "Commencer aujourd'hui"
+  },
+  "footer": {
+    "tagline": "Transformez vos idées en présentations époustouflantes avec une assistance alimentée par l'IA.",
+    "sections": {
+      "product": {
+        "title": "Produit",
+        "links": {
+          "templates": "Modèles",
+          "demo": "Démo"
+        }
+      },
+      "company": {
+        "title": "Entreprise",
+        "links": {
+          "about": "À propos",
+          "contact": "Contact",
+          "privacy": "Confidentialité"
+        }
+      },
+      "support": {
+        "title": "Support",
+        "links": {
+          "help": "Aide",
+          "docs": "Documentation",
+          "status": "Statut"
+        }
+      }
+    },
+    "copyright": "© 2024 Presli. Tous droits réservés."
+  }
+} 

@@ -1,0 +1,171 @@
+{
+  "navigation": {
+    "chat": "Chat",
+    "pricing": "Pricing",
+    "demo": "Demo",
+    "features": "Features",
+    "login": "Log in",
+    "tryUsOut": "Try us out"
+  },
+  "hero": {
+    "title": "Transform your ideas into stunning slides, powered by",
+    "titleHighlight": "AI agents",
+    "subtitle": "Elevate your academic presentations with AI-powered research and professional design.",
+    "cta": "Try us out"
+  },
+  "pricing": {
+    "title": "Simple, transparent pricing",
+    "subtitle": "Choose the plan that's right for you. All plans include our core AI-powered features.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "yearlyDiscount": "20% off",
+    "mostPopular": "Most Popular",
+    "contactSales": "Questions about pricing?",
+    "contactSalesLink": "Contact our sales team",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "description": "Perfect for getting started",
+        "price": "Free",
+        "cta": "Get Started Free",
+        "features": [
+          "5 presentations per month",
+          "Basic AI agents",
+          "Standard templates",
+          "Community support",
+          "Export to PDF"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "For professionals and teams",
+        "cta": "Subscribe",
+        "features": [
+          "Unlimited presentations",
+          "Advanced AI agents",
+          "Premium templates",
+          "Priority support",
+          "Export to PowerPoint",
+          "Custom branding",
+          "Analytics dashboard",
+          "Team collaboration"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "For large organizations",
+        "cta": "Talk to Sales",
+        "features": [
+          "Everything in Pro",
+          "Unlimited seats",
+          "Custom AI training",
+          "Dedicated support",
+          "SSO integration",
+          "Advanced security",
+          "Custom integrations",
+          "On-premise deployment"
+        ]
+      }
+    }
+  },
+  "features": {
+    "title": "Discover the power of AI-driven presentations",
+    "subtitle": "Explore how Presly transforms the way you create academic presentations with intelligent AI agents.",
+    "cards": {
+      "research": {
+        "category": "AI-Powered Research",
+        "title": "Transform your research into compelling presentations",
+        "content": "Our AI agents analyze your research topics, gather relevant information, and create comprehensive presentation outlines that captivate your audience.",
+        "features": {
+          "contentAnalysis": {
+            "title": "Smart Content Analysis",
+            "description": "AI-powered research and content generation"
+          },
+          "academicFocus": {
+            "title": "Academic Focus",
+            "description": "Specialized for academic presentations"
+          }
+        }
+      },
+      "design": {
+        "category": "Professional Design",
+        "title": "Create stunning visuals with AI assistance",
+        "content": "Generate professional slides with modern design templates, intelligent layout suggestions, and automated visual enhancements.",
+        "features": {
+          "templates": {
+            "title": "Modern Templates",
+            "description": "Contemporary design templates"
+          },
+          "layouts": {
+            "title": "Smart Layouts",
+            "description": "AI-powered layout suggestions"
+          }
+        }
+      },
+      "academic": {
+        "category": "Academic Excellence",
+        "title": "Elevate your academic presentations",
+        "content": "Designed specifically for academic use, Presly helps researchers, professors, and students create impactful presentations that stand out.",
+        "features": {
+          "researchIntegration": {
+            "title": "Research Integration",
+            "description": "Seamless research workflow integration"
+          },
+          "academicTemplates": {
+            "title": "Academic Templates",
+            "description": "Specialized academic presentation templates"
+          }
+        }
+      },
+      "collaboration": {
+        "category": "AI Collaboration",
+        "title": "Collaborate with intelligent AI agents",
+        "content": "Work alongside AI agents that understand your needs, provide real-time feedback, and help you create the perfect presentation.",
+        "features": {
+          "aiCollaboration": {
+            "title": "AI Collaboration",
+            "description": "Intelligent AI agent collaboration"
+          },
+          "realTimeFeedback": {
+            "title": "Real-time Feedback",
+            "description": "Instant feedback and suggestions"
+          }
+        }
+      }
+    }
+  },
+  "bottomCta": {
+    "title": "Ready to transform your presentations?",
+    "subtitle": "Join thousands of users who are already creating stunning presentations with Presly.",
+    "cta": "Get Started Today"
+  },
+  "footer": {
+    "tagline": "Transform your ideas into stunning presentations with AI-powered assistance.",
+    "sections": {
+      "product": {
+        "title": "Product",
+        "links": {
+          "templates": "Templates",
+          "demo": "Demo"
+        }
+      },
+      "company": {
+        "title": "Company",
+        "links": {
+          "about": "About",
+          "contact": "Contact",
+          "privacy": "Privacy"
+        }
+      },
+      "support": {
+        "title": "Support",
+        "links": {
+          "help": "Help",
+          "docs": "Documentation",
+          "status": "Status"
+        }
+      }
+    },
+    "copyright": "© 2024 Presly. All rights reserved."
+  }
+} 

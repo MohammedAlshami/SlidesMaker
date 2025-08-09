@@ -1,0 +1,116 @@
+# SlidesMaker Agents Overview
+
+## 1. Research Agent (`src/lib/researchAgent.ts`)
+**Purpose**: Performs web research to gather information for presentations
+**Responsibilities**:
+- Analyzes conversation complexity to determine query count (1-5)
+- Generates research queries based on topic and context
+- Performs parallel web searches using OpenAI API
+- Synthesizes research results into comprehensive findings
+- Provides progress tracking during research phase
+
+**Key Features**:
+- Parallel query execution (70% faster than sequential)
+- Dynamic query count based on complexity
+- Real web search integration (pending OpenAI web search tool)
+- Error handling with fallback results
+
+## 2. Presentation Structure Generator (`src/lib/presentationStructureGenerator.ts`)
+**Purpose**: Creates structured presentation plans between research and generation
+**Responsibilities**:
+- Fetches all templates from database
+- Analyzes and selects the most appropriate template
+- Generates structured JSON for each slide including:
+  - Slide content and descriptions
+  - Images to use
+  - HTML code from template
+  - PptxGenJS code from template
+  - Chosen template and slide structure
+
+**Key Features**:
+- Template selection based on topic and research findings
+- Structured slide planning with template integration
+- Includes both HTML and PptxGenJS code in output
+- Fallback mechanisms for error handling
+
+## 3. Presentation Generator (`src/lib/reveal.ts`)
+**Purpose**: Generates the final presentation files (HTML and PPTX)
+**Responsibilities**:
+- Takes structured presentation data from Structure Generator
+- Generates individual slide HTML using template code
+- Generates PptxGenJS code for PowerPoint creation
+- Creates main presentation HTML with Reveal.js
+- Handles image integration and styling
+
+**Key Features**:
+- Uses pre-selected templates and slide structures
+- Focuses only on presentation logic (no template selection)
+- Generates both HTML and PowerPoint formats
+- Progress tracking during generation
+
+## 4. Chatbot Agent (`src/app/api/chat/route.ts`)
+**Purpose**: Handles conversational interactions and orchestrates the workflow
+**Responsibilities**:
+- Processes user messages and maintains conversation context
+- Determines when to trigger presentation generation
+- Manages session state and user authentication
+- Provides fast conversational responses
+
+**Key Features**:
+- Optimized for speed (maxTokens: 500, timeout: 10s)
+- Simplified system prompts for faster responses
+- Triggers research and presentation generation workflow
+
+## 5. Template Service (`src/lib/templateService.ts`)
+**Purpose**: Manages template database operations
+**Responsibilities**:
+- Fetches templates from MongoDB
+- Provides template data to other agents
+- Handles template selection and retrieval
+
+**Key Features**:
+- Database connection management
+- Template data formatting
+- Error handling for template operations
+
+## Workflow Integration
+
+```
+User Input → Chatbot Agent
+    ↓
+Research Agent (Parallel Queries)
+    ↓
+Presentation Structure Generator (Template Selection + Slide Planning + HTML/PptxGenJS Code)
+    ↓
+Presentation Generator (Final HTML/PPTX Creation using pre-generated code)
+    ↓
+User Download
+```
+
+## Agent Communication
+
+1. **Chatbot → Research**: Triggers research with conversation data
+2. **Research → Structure Generator**: Passes research findings
+3. **Structure Generator → Presentation Generator**: Passes structured slide data with pre-generated HTML/PptxGenJS code
+4. **Presentation Generator → User**: Delivers final presentation files using pre-generated code
+
+## Performance Optimizations
+
+- **Research Agent**: Parallel query execution (70% faster)
+- **Chatbot Agent**: Optimized for speed (500 tokens, 10s timeout)
+- **Structure Generator**: Template pre-selection reduces generation time
+- **Presentation Generator**: Simplified prompts and reduced timeouts
+
+## Error Handling
+
+- All agents have fallback mechanisms
+- Research continues even if some queries fail
+- Template selection has fallback to first available template
+- Presentation generation continues with basic templates if needed
+
+## Future Enhancements
+
+- Implement real OpenAI web search tool in Research Agent
+- Add more sophisticated template selection algorithms
+- Enhance parallel processing capabilities
+- Add agent performance monitoring 
