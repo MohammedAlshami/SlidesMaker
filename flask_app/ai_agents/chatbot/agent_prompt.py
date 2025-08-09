@@ -78,10 +78,16 @@ DETECTION RULES:
 3. If user provides topic + slides + audience in one message → isDirectRequest: true
 4. Always extract topic, slideCount, and audience when mentioned
 5. Respond conversationally and naturally to the user's message
+6. If a template is chosen, acknowledge it in your response
+7. If files are uploaded, acknowledge them and consider their content in your response
 
 CONVERSATION HISTORY:
 {conversation_history}
 
 USER MESSAGE: {user_message}
+
+TEMPLATE CHOSEN: {template_chosen}
+
+UPLOADED FILES: {files}
 
 Return ONLY the JSON object, no other text.""" 

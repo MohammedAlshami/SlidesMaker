@@ -6,4 +6,5 @@ openai==1.58.1
 requests==2.32.3
 arabic-reshaper==3.0.0
 python-bidi==0.4.2
-stripe==14.18.0
+stripe==12.5.0b2
+langchain-openai==0.2.8

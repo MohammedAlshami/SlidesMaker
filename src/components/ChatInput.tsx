@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { uploadFile, UploadedFile } from '@/lib/fileUpload';
-import TemplatesDropdown from './TemplatesDropdown';
 
 interface Template {
   _id: string;
@@ -15,19 +14,26 @@ interface Template {
 }
 
 interface ChatInputProps {
-  onSubmit: (message: string, files?: File[]) => void;
+  onSubmit: (message: string, files?: File[], templateId?: string) => void;
   isLoading: boolean;
   academicMode?: boolean;
   onAcademicModeToggle?: (enabled: boolean) => void;
+  onTemplatePanelOpen?: () => void;
+  onTemplateSelect?: (template: Template) => void;
+  selectedTemplate?: Template | null;
 }
 
-export default function ChatInput({ onSubmit, isLoading, academicMode = false, onAcademicModeToggle }: ChatInputProps) {
+export default function ChatInput({ onSubmit, isLoading, academicMode = false, onAcademicModeToggle, onTemplatePanelOpen, onTemplateSelect, selectedTemplate: externalSelectedTemplate }: ChatInputProps) {
   const [input, setInput] = useState('');
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
-  const [showTemplatesDropdown, setShowTemplatesDropdown] = useState(false);
-  const [templates, setTemplates] = useState<Template[]>([]);
-  const [loadingTemplates, setLoadingTemplates] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
+  
+  // Update selectedTemplate when externalSelectedTemplate changes
+  useEffect(() => {
+    if (externalSelectedTemplate) {
+      setSelectedTemplate(externalSelectedTemplate);
+    }
+  }, [externalSelectedTemplate]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -35,9 +41,10 @@ export default function ChatInput({ onSubmit, isLoading, academicMode = false, o
     e.preventDefault();
     if (!input.trim() || isLoading) return;
     
-    onSubmit(input.trim(), pendingFiles.length > 0 ? pendingFiles : undefined);
+    onSubmit(input.trim(), pendingFiles.length > 0 ? pendingFiles : undefined, selectedTemplate?._id);
     setInput('');
     setPendingFiles([]);
+    setSelectedTemplate(null);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -49,7 +56,7 @@ export default function ChatInput({ onSubmit, isLoading, academicMode = false, o
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files && files.length > 0) {
+    if (files && files.length > 0 && files[0]) {
       setPendingFiles(prev => [...prev, files[0]]);
     }
     // Reset the input
@@ -59,7 +66,7 @@ export default function ChatInput({ onSubmit, isLoading, academicMode = false, o
   };
 
   const removeFile = (index: number) => {
-    setPendingFiles(prev => prev.filter((_, i) => i !== index));
+    setPendingFiles(prev => prev.filter((file, i) => i !== index && file));
   };
 
   const removeSelectedTemplate = () => {
@@ -74,36 +81,23 @@ export default function ChatInput({ onSubmit, isLoading, academicMode = false, o
     }
   };
 
-  const fetchTemplates = async () => {
-    try {
-      setLoadingTemplates(true);
-      const response = await fetch('/api/templates');
-      if (response.ok) {
-        const data = await response.json();
-        setTemplates(data);
-      }
-    } catch (error) {
-      console.error('Error fetching templates:', error);
-    } finally {
-      setLoadingTemplates(false);
-    }
-  };
-
   const handleTemplateSelect = (template: Template) => {
     setSelectedTemplate(template);
-    setShowTemplatesDropdown(false);
+    onTemplateSelect?.(template);
   };
 
   const handleTemplatesClick = () => {
-    if (!showTemplatesDropdown) {
-      fetchTemplates();
-    }
-    setShowTemplatesDropdown(!showTemplatesDropdown);
+    onTemplatePanelOpen?.();
   };
 
   useEffect(() => {
     adjustTextareaHeight();
   }, [input]);
+
+  // Clean up any undefined files in the array
+  useEffect(() => {
+    setPendingFiles(prev => prev.filter(file => file && file.name));
+  }, []);
 
   return (
     <div className="bg-white px-2 pb-4 pt-2 flex-shrink-0">
@@ -144,24 +138,26 @@ export default function ChatInput({ onSubmit, isLoading, academicMode = false, o
                 
                 {/* Pending Files */}
                 {pendingFiles.map((file, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-lg text-xs"
-                  >
-                    <svg className="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <span className="text-gray-700 truncate max-w-20">{file.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeFile(index)}
-                      className="text-gray-400 hover:text-gray-600"
+                  file && (
+                    <div
+                      key={index}
+                      className="flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-lg text-xs"
                     >
-                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      <svg className="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
-                    </button>
-                  </div>
+                      <span className="text-gray-700 truncate max-w-20">{file.name || 'Unknown file'}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeFile(index)}
+                        className="text-gray-400 hover:text-gray-600"
+                      >
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </div>
+                  )
                 ))}
               </div>
             )}
@@ -193,30 +189,19 @@ export default function ChatInput({ onSubmit, isLoading, academicMode = false, o
                   </button>
                 </div>
 
-                {/* Templates Button */}
-                <div className="flex items-center gap-1">
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={handleTemplatesClick}
-                      className="p-1.5 text-gray-500 hover:text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-300 rounded-lg hover:border-gray-300 transition-colors"
-                      title="Choose template"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                      </svg>
-                    </button>
-
-                    {/* Templates Dropdown */}
-                    <TemplatesDropdown
-                      isOpen={showTemplatesDropdown}
-                      onClose={() => setShowTemplatesDropdown(false)}
-                      onTemplateSelect={handleTemplateSelect}
-                      loadingTemplates={loadingTemplates}
-                      templates={templates}
-                    />
-                  </div>
-                </div>
+                                    {/* Templates Button */}
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={handleTemplatesClick}
+                        className="p-1.5 text-gray-500 hover:text-gray-700 focus:outline-none focus:ring-1 focus:ring-gray-300 rounded-lg hover:border-gray-300 transition-colors"
+                        title="Choose template"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                      </button>
+                    </div>
 
                 {/* Academic Mode Toggle */}
                 <div className="flex items-center gap-2">
@@ -273,6 +258,8 @@ export default function ChatInput({ onSubmit, isLoading, academicMode = false, o
           </div>
         </form>
       </div>
+      
+
     </div>
   );
 }

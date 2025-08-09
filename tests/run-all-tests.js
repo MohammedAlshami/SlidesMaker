@@ -7,7 +7,8 @@ const tests = [
   'test-research-canvas.js',
   'test-presentation-generation.js',
   'test-presentation-ppt-generation.js',
-  'test-chat-flow.js'
+  'test-chat-flow.js',
+  'test-search-chat.js'
 ];
 
 const results = [];

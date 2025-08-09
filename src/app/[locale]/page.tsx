@@ -184,9 +184,6 @@ export default function LandingPage() {
               <Link href="#pricing" className="text-gray-600 hover:text-gray-900 transition-colors">
                 {getString('navigation.pricing')}
               </Link>
-              <Link href="#demo" className="text-gray-600 hover:text-gray-900 transition-colors">
-                {getString('navigation.demo')}
-              </Link>
               <Link href="#features" className="text-gray-600 hover:text-gray-900 transition-colors">
                 {getString('navigation.features')}
               </Link>
@@ -195,11 +192,8 @@ export default function LandingPage() {
             {/* CTA Buttons and Language Switcher */}
             <div className="flex items-center space-x-4">
               <LanguageSwitcher />
-              <Link href="/login" className="text-gray-600 hover:text-gray-900 transition-colors">
-                {getString('navigation.login')}
-              </Link>
               <Link 
-                href="/signup" 
+                href="/chat" 
                 className="bg-[#FFED52] text-black px-4 py-2 rounded-lg hover:bg-[#FFE033] transition-colors"
               >
                 {getString('navigation.tryUsOut')}

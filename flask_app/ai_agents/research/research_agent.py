@@ -216,21 +216,31 @@ class ResearchAgent(BaseAgent):
             client = OpenAI(api_key=self.openai_api_key)
             print(f"🔌 [WEB SEARCH] OpenAI client created successfully")
             
-            # Use OpenAI's web search capabilities with responses.create()
+            # Use OpenAI's chat completions API for web search simulation
             try:
-                print(f"🌐 [WEB SEARCH] Calling OpenAI responses.create() for query: {query}")
-                self.log_info(f"Using OpenAI web search for query: {query}")
+                print(f"🌐 [WEB SEARCH] Calling OpenAI chat.completions.create() for query: {query}")
+                self.log_info(f"Using OpenAI chat completions for web search simulation: {query}")
                 
-                response = client.responses.create(
+                response = client.chat.completions.create(
                     model="gpt-4o-mini",
-                    tools=[{"type": "web_search_preview"}],
-                    input=f"Search for comprehensive information about: {query}. Provide key facts, statistics, recent developments, and insights with source URLs."
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": "You are a web search expert. Search for current and accurate information about the given query. Provide key facts, statistics, and insights with proper citations. Always include at least 3-5 relevant sources with URLs in markdown format."
+                        },
+                        {
+                            "role": "user",
+                            "content": f"Search for comprehensive information about: {query}. Provide key facts, statistics, recent developments, and insights with source URLs. Include at least 3-5 relevant sources with URLs in markdown format like [Source Name](URL)."
+                        }
+                    ],
+                    temperature=0.3,
+                    max_tokens=1000
                 )
                 
                 print(f"✅ [WEB SEARCH] OpenAI response received")
                 
                 # Extract content from the response
-                content = response.output_text
+                content = response.choices[0].message.content
                 print(f"📄 [WEB SEARCH] Response content length: {len(content)} characters")
                 print(f"📄 [WEB SEARCH] Response preview: {content[:200]}...")
                 self.log_info(f"Web search response for '{query}': {content[:200]}...")

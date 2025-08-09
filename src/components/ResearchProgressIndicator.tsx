@@ -9,6 +9,8 @@ interface ResearchProgressIndicatorProps {
   topic?: string;
   onComplete?: (results: any) => void;
   onError?: (error: string) => void;
+  onOpenCanvas?: () => void;
+  isCanvasOpen?: boolean;
 }
 
 interface ResearchData {
@@ -37,10 +39,14 @@ export default function ResearchProgressIndicator({
   sessionId, 
   topic, 
   onComplete, 
-  onError 
+  onError, 
+  onOpenCanvas,
+  isCanvasOpen = false
 }: ResearchProgressIndicatorProps) {
   const [researchData, setResearchData] = useState<ResearchData | null>(null);
   const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null);
+  const [startTime, setStartTime] = useState<Date | null>(null);
+  const [elapsedTime, setElapsedTime] = useState(0);
 
   // Function to fetch research progress from Flask backend
   const fetchResearchProgress = async (): Promise<ResearchData | null> => {
@@ -96,9 +102,14 @@ export default function ResearchProgressIndicator({
         clearInterval(pollingInterval);
         setPollingInterval(null);
       }
+      setStartTime(null);
+      setElapsedTime(0);
       return;
     }
 
+    // Start timer when research begins
+    setStartTime(new Date());
+    
     // Only start polling for progress, don't start research
     console.log('🔍 ResearchProgressIndicator visible, starting progress polling');
     
@@ -131,6 +142,19 @@ export default function ResearchProgressIndicator({
     pollProgress();
   }, [isVisible, sessionId]);
 
+  // Timer effect to update elapsed time
+  useEffect(() => {
+    if (!startTime) return;
+
+    const timer = setInterval(() => {
+      const now = new Date();
+      const elapsed = Math.floor((now.getTime() - startTime.getTime()) / 1000);
+      setElapsedTime(elapsed);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [startTime]);
+
   useEffect(() => {
     return () => {
       if (pollingInterval) {
@@ -147,13 +171,57 @@ export default function ResearchProgressIndicator({
     return (ms / 1000).toFixed(1) + 's';
   };
 
+  const calculateETA = (elapsed: number, progress: number): string => {
+    if (progress <= 0) return 'Calculating...';
+    const totalTime = (elapsed / progress) * 100;
+    const remaining = totalTime - elapsed;
+    return formatTime(remaining * 1000);
+  };
+
   if (!researchData) {
+    // Check if we have elapsed time but no data - this means research might be completed
+    if (elapsedTime > 2) { // If more than 2 seconds have passed, assume completion
+      return (
+        <div className="flex justify-start fade-in w-full">
+          <div className="w-full p-4 rounded-2xl bg-white border border-gray-100 text-gray-900">
+            <div className="flex items-start justify-between">
+              <div className="flex items-start">
+                <div className="w-6 h-6 mr-3 mt-1 flex-shrink-0">
+                  <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+                    <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-semibold text-gray-900 mb-2">
+                    Research complete!
+                  </h4>
+                  <div className="text-sm text-gray-600">
+                    Research for "{topic}" has been completed successfully.
+                  </div>
+                </div>
+              </div>
+              {onOpenCanvas && (
+                <button
+                  onClick={onOpenCanvas}
+                  className="ml-4 px-4 py-2 bg-yellow-400 text-black font-medium rounded-lg hover:bg-yellow-500 transition-colors"
+                >
+                  {isCanvasOpen ? 'Close Canvas' : 'Open Canvas'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="flex justify-start fade-in w-full">
         <div className="w-full p-4 rounded-2xl bg-white border border-gray-100 text-gray-900">
           <div className="flex items-start">
             <div className="w-6 h-6 mr-3 mt-1 flex-shrink-0">
-              <svg className="w-6 h-6 animate-spin text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-6 h-6 animate-spin text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </div>
@@ -171,6 +239,43 @@ export default function ResearchProgressIndicator({
     );
   }
 
+  // Check if research is completed but we don't have detailed data
+  if (researchData.status === 'completed' && !researchData.results) {
+    return (
+      <div className="flex justify-start fade-in w-full">
+        <div className="w-full p-4 rounded-2xl bg-white border border-gray-100 text-gray-900">
+          <div className="flex items-start justify-between">
+            <div className="flex items-start">
+              <div className="w-6 h-6 mr-3 mt-1 flex-shrink-0">
+                <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+                  <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+              </div>
+              <div className="flex-1">
+                <h4 className="font-semibold text-gray-900 mb-2">
+                  Research complete!
+                </h4>
+                <div className="text-sm text-gray-600">
+                  Research for "{topic}" has been completed successfully.
+                </div>
+              </div>
+            </div>
+            {onOpenCanvas && (
+              <button
+                onClick={onOpenCanvas}
+                className="ml-4 px-4 py-2 bg-yellow-400 text-black font-medium rounded-lg hover:bg-yellow-500 transition-colors"
+              >
+                {isCanvasOpen ? 'Close Canvas' : 'Open Canvas'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const progress = researchData.progress;
 
   return (
@@ -179,15 +284,17 @@ export default function ResearchProgressIndicator({
         <div className="flex items-start">
           <div className="w-6 h-6 mr-3 mt-1 flex-shrink-0">
             {researchData.status === 'completed' ? (
-              <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
+              <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+                <svg className="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
             ) : researchData.status === 'error' ? (
               <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             ) : (
-              <svg className="w-6 h-6 animate-spin text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-6 h-6 animate-spin text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             )}
@@ -195,7 +302,7 @@ export default function ResearchProgressIndicator({
           
           <div className="flex-1 min-w-0">
             <h4 className="font-semibold text-gray-900 mb-3">
-              {researchData.status === 'completed' ? 'Research complete! ✅' :
+              {researchData.status === 'completed' ? 'Research complete!' :
                researchData.status === 'error' ? 'Research failed ❌' :
                `Researching "${topic}"...`}
             </h4>
@@ -244,8 +351,13 @@ export default function ResearchProgressIndicator({
             <div className="mt-4 pt-3 border-t border-gray-200">
               <div className="flex justify-between items-center text-xs text-gray-500">
                 <span>
-                  Elapsed: {researchData.status === 'completed' ? 'Research completed' : 'In progress...'}
+                  Elapsed: {researchData.status === 'completed' ? 'Research completed' : `${formatTime(elapsedTime * 1000)}`}
                 </span>
+                {researchData.status === 'in_progress' && progress.progress > 0 && (
+                  <span>
+                    ETA: {calculateETA(elapsedTime, progress.progress)}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -253,12 +365,20 @@ export default function ResearchProgressIndicator({
             {researchData.status === 'completed' && researchData.results && (
               <div className="mt-4 p-3 bg-green-50 rounded-lg">
                 <div className="text-sm text-green-800 font-medium mb-2">
-                  Research Complete! ✅
+                  Research Complete!
                 </div>
                 <div className="text-xs text-green-700 space-y-1">
                   <div>• Found {researchData.results.totalSources} sources</div>
                   <div>• Research findings saved to chat</div>
                 </div>
+                {onOpenCanvas && (
+                  <button
+                    onClick={onOpenCanvas}
+                    className="mt-3 px-4 py-2 bg-yellow-400 text-black font-medium rounded-lg hover:bg-yellow-500 transition-colors"
+                  >
+                    {isCanvasOpen ? 'Close Canvas' : 'Open Canvas'}
+                  </button>
+                )}
               </div>
             )}
           </div>

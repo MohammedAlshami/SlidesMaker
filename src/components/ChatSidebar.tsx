@@ -8,6 +8,7 @@ import { ChatHistorySkeleton, ProfileSkeleton } from './SkeletonLoader';
 import { apiClient } from '@/lib/api';
 import { config } from '@/lib/config';
 import SubscriptionWidget from './SubscriptionWidget';
+import SearchChatModal from './SearchChatModal';
 
 interface LastMessage {
   content: string;
@@ -56,7 +57,21 @@ export default function ChatSidebar({
   const [editTitle, setEditTitle] = useState('');
   const [pagination, setPagination] = useState<PaginationInfo | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [showSearchModal, setShowSearchModal] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Keyboard shortcut for search (Ctrl/Cmd + K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setShowSearchModal(true);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const fetchSessions = async (page: number = 1, append: boolean = false) => {
     console.log('🔄 fetchSessions called with page:', page, 'append:', append);
@@ -285,7 +300,7 @@ export default function ChatSidebar({
 
           {/* Search Button */}
           <button
-            onClick={() => setSearchQuery('')}
+            onClick={() => setShowSearchModal(true)}
             className={`flex items-center ${collapsed ? 'justify-center' : 'space-x-3'} px-3 py-2 text-black hover:text-gray-700 transition-colors text-sm w-full text-left ${collapsed ? 'rounded-lg hover:bg-gray-100' : ''}`}
             title={collapsed ? "Search Chats" : ""}
           >
@@ -295,17 +310,7 @@ export default function ChatSidebar({
             {!collapsed && <span>Search Chats</span>}
           </button>
 
-          {/* Templates Link */}
-          <Link
-            href="/templates"
-            className={`flex items-center ${collapsed ? 'justify-center' : 'space-x-3'} px-3 py-2 text-black hover:text-gray-700 transition-colors text-sm ${collapsed ? 'rounded-lg hover:bg-gray-100' : ''}`}
-            title={collapsed ? "Templates" : ""}
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-            {!collapsed && <span>Templates</span>}
-          </Link>
+
         </div>
 
         {/* Chat History with Infinite Scroll - Only show when expanded */}
@@ -484,6 +489,14 @@ export default function ChatSidebar({
           )
         )}
       </div>
+
+      {/* Search Modal */}
+      <SearchChatModal
+        isOpen={showSearchModal}
+        onClose={() => setShowSearchModal(false)}
+        sessions={sessions}
+        onSessionSelect={onSessionSelect}
+      />
     </div>
   );
 }

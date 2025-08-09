@@ -11,6 +11,11 @@ export interface ChatRequest {
     content: string;
     timestamp: Date;
   }>;
+  template_chosen?: string; // Template ID if a template is selected
+  files?: Array<{
+    name: string;
+    url: string;
+  }>; // Array of uploaded files with their Supabase URLs
 }
 
 export interface ChatResponse {

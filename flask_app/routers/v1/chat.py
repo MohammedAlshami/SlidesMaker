@@ -23,6 +23,8 @@ def chat():
         message = data.get('message')
         session_id = data.get('session_id')
         user_email = data.get('user_email', 'anonymous@example.com')  # Default user if not provided
+        template_chosen = data.get('template_chosen')  # Template ID if selected
+        files = data.get('files', [])  # Array of uploaded files
         
         if not message or not session_id:
             return jsonify({'error': 'Missing required fields'}), 400
@@ -68,7 +70,9 @@ def chat():
             response = loop.run_until_complete(chatbot_agent.process({
                 'message': message,
                 'session_id': session_id,
-                'conversation_history': conversation_history
+                'conversation_history': conversation_history,
+                'template_chosen': template_chosen,
+                'files': files
             }))
         finally:
             loop.close()

@@ -10,6 +10,7 @@ import ChatInput from '@/components/ChatInput';
 import ResearchProgressIndicator from '@/components/ResearchProgressIndicator';
 import ChatProgressIndicator from '@/components/ChatProgressIndicator';
 import ChatCanvas from '@/components/ChatCanvas';
+import TemplateSidePanel from '@/components/TemplateSidePanel';
 import { ChatMessagesSkeleton } from '@/components/SkeletonLoader';
 import ReactMarkdown from 'react-markdown';
 import { ChevronLeft, ChevronRight, MessageSquare, FileText, Search } from 'lucide-react';
@@ -55,14 +56,29 @@ function HomeContent() {
   const [researchFindings, setResearchFindings] = useState<any>(null);
   const [showResearchCanvas, setShowResearchCanvas] = useState(false);
   const [academicMode, setAcademicMode] = useState(false);
+  const [researchSessionId, setResearchSessionId] = useState<string>('');
+  const [researchTopic, setResearchTopic] = useState<string>('');
   
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [messagesLoaded, setMessagesLoaded] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
+  const [showCopyToast, setShowCopyToast] = useState(false);
+  const [showTemplateSidePanel, setShowTemplateSidePanel] = useState(false);
+  const [selectedTemplateForInput, setSelectedTemplateForInput] = useState<any>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleCopyMessage = async (content: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setShowCopyToast(true);
+      setTimeout(() => setShowCopyToast(false), 2000);
+    } catch (error) {
+      console.error('Failed to copy message:', error);
+    }
   };
 
   useEffect(() => {
@@ -236,8 +252,8 @@ function HomeContent() {
     await createNewSession();
   };
 
-  const handleSubmit = async (message: string, files?: File[]) => {
-    console.log('🚀 handleSubmit called with:', message, 'files:', files?.length || 0);
+  const handleSubmit = async (message: string, files?: File[], templateId?: string) => {
+    console.log('🚀 handleSubmit called with:', message, 'files:', files?.length || 0, 'templateId:', templateId);
     
     if (!message.trim() || isLoading || !sessionId) {
       console.log('❌ handleSubmit blocked:', { 
@@ -249,17 +265,20 @@ function HomeContent() {
     }
 
     // Upload files first if any
-    let uploadedFileIds: string[] = [];
+    let uploadedFiles: Array<{name: string, url: string}> = [];
     if (files && files.length > 0) {
       console.log('📁 Uploading files before sending message');
       try {
         for (const file of files) {
           const uploadedFile = await uploadFile(file);
           if (uploadedFile) {
-            uploadedFileIds.push(uploadedFile.id);
+            uploadedFiles.push({
+              name: uploadedFile.name,
+              url: uploadedFile.url
+            });
           }
         }
-        console.log('✅ Files uploaded successfully:', uploadedFileIds);
+        console.log('✅ Files uploaded successfully:', uploadedFiles);
       } catch (error) {
         console.error('❌ File upload failed:', error);
         // Continue with message even if file upload fails
@@ -293,7 +312,9 @@ function HomeContent() {
           content: msg.content,
           timestamp: msg.timestamp
         })),
-        user_email: config.defaultUser.email
+        user_email: config.defaultUser.email,
+        template_chosen: templateId,
+        files: uploadedFiles.length > 0 ? uploadedFiles : undefined
       };
 
       const response: ChatResponse = await apiClient.sendChatMessage(chatRequest);
@@ -314,6 +335,11 @@ function HomeContent() {
       // Handle actions based on structured response
       if (response.actions?.startResearch) {
         console.log('🔬 Chat agent requested research start');
+        
+        // Set research session and topic
+        const topic = response.metadata?.topic || message.trim();
+        setResearchSessionId(sessionId);
+        setResearchTopic(topic);
         
         // Add research progress message
         const researchProgressMessage: Message = {
@@ -336,7 +362,7 @@ function HomeContent() {
           console.log('🔬 Making research API call to Flask backend');
           const researchResponse = await apiClient.startResearch({
             session_id: sessionId,
-            topic: response.metadata?.topic || message.trim(),
+            topic: topic,
             context: `Researching for presentation: ${message}`,
             user_email: config.defaultUser.email
           });
@@ -507,7 +533,7 @@ function HomeContent() {
         currentSessionId={sessionId}
         onSessionSelect={handleSessionSelect}
         onNewSession={handleNewSession}
-        collapsed={sidebarCollapsed}
+        collapsed={showTemplateSidePanel ? true : sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
 
@@ -515,7 +541,7 @@ function HomeContent() {
       <div className="flex-1 flex min-h-0 h-full">
         {/* Chat Section */}
         <div className={`flex flex-col min-h-0 h-full transition-all duration-500 ease-in-out ${
-          researchFindings ? 'w-1/2 pr-4' : 'w-full'
+          researchFindings ? 'w-1/2 pr-4' : showTemplateSidePanel ? 'w-1/2 pr-4' : 'w-full'
         }`}>
           {/* Chat Messages */}
           <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-8 min-h-0">
@@ -530,9 +556,12 @@ function HomeContent() {
                       <div key={index} className="mb-6">
                         <ResearchProgressIndicator
                           isVisible={true}
-                          sessionId={sessionId}
+                          sessionId={researchSessionId || sessionId}
+                          topic={researchTopic}
                           onComplete={handleResearchComplete}
                           onError={handleResearchError}
+                          onOpenCanvas={() => setShowResearchCanvas(true)}
+                          isCanvasOpen={showResearchCanvas}
                         />
                       </div>
                     );
@@ -551,24 +580,37 @@ function HomeContent() {
                     );
                   }
 
-                  // Regular message rendering
-                  return (
-                    <div key={index} className={`mb-6 ${message.role === 'user' ? 'text-right' : 'text-left'}`}>
-                      <div className={`inline-block max-w-3xl px-4 py-3 rounded-lg ${
-                        message.role === 'user' 
-                          ? 'bg-gray-200 text-gray-900' 
-                          : 'bg-gray-100 text-gray-900'
-                      }`}>
-                        {message.role === 'assistant' ? (
-                          <div className="prose prose-sm max-w-none">
-                            {formatMessageContent(message.content)}
+                                     // Regular message rendering
+                   return (
+                     <div key={index} className={`mb-6 ${message.role === 'user' ? 'text-right' : 'text-left'}`}>
+                       <div className={`inline-block max-w-3xl px-4 py-3 rounded-lg ${
+                         message.role === 'user' 
+                           ? 'bg-gray-200 text-gray-900' 
+                           : 'text-gray-900'
+                       }`}>
+                         {message.role === 'assistant' ? (
+                           <div className="prose prose-sm max-w-none">
+                             {formatMessageContent(message.content)}
+                           </div>
+                         ) : (
+                           <div className="whitespace-pre-wrap">{message.content}</div>
+                         )}
+                       </div>
+                                               {message.role === 'assistant' && (
+                          <div className="flex items-center gap-2 mt-2">
+                            <button
+                              onClick={() => handleCopyMessage(message.content)}
+                              className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 active:bg-gray-200 active:scale-95 rounded-lg transition-all duration-200 ease-in-out transform hover:scale-105"
+                              title="Copy message"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                              </svg>
+                            </button>
                           </div>
-                        ) : (
-                          <div className="whitespace-pre-wrap">{message.content}</div>
                         )}
-                      </div>
-                    </div>
-                  );
+                     </div>
+                   );
                 })}
                 
                 {isLoading && !messages.some(msg => msg.type === 'research-progress') && (
@@ -609,11 +651,18 @@ function HomeContent() {
               isLoading={isLoading}
               academicMode={academicMode}
               onAcademicModeToggle={setAcademicMode}
+              onTemplatePanelOpen={() => setShowTemplateSidePanel(true)}
+              onTemplateSelect={(template) => {
+                console.log('Template selected in ChatInput:', template);
+                setSelectedTemplateForInput(template);
+                setShowTemplateSidePanel(false);
+              }}
+              selectedTemplate={selectedTemplateForInput}
             />
           </div>
         </div>
 
-        {/* Canvas Section */}
+                {/* Canvas Section */}
         {researchFindings && showResearchCanvas && (
           <div className="w-1/2 pl-4 pr-4 py-4 transition-all duration-500 ease-in-out">
             <div className="h-full">
@@ -627,10 +676,37 @@ function HomeContent() {
             </div>
           </div>
         )}
-      </div>
-    </div>
-  );
-}
+
+        {/* Template Side Panel */}
+        {showTemplateSidePanel && (
+          <div className="w-1/2 pl-4 pr-4 py-4 transition-all duration-500 ease-in-out">
+            <div className="h-full">
+              <TemplateSidePanel
+                isOpen={true}
+                onClose={() => setShowTemplateSidePanel(false)}
+                onTemplateSelect={(template) => {
+                  console.log('Template selected:', template);
+                  setSelectedTemplateForInput(template);
+                  setShowTemplateSidePanel(false);
+                }}
+              />
+            </div>
+          </div>
+        )}
+       </div>
+       
+               {/* Copy Toast Notification */}
+        {showCopyToast && (
+          <div className="fixed bottom-4 right-4 z-50 bg-[#FFED52] text-black px-4 py-2 rounded-lg shadow-lg flex items-center space-x-2 animate-in slide-in-from-bottom-2 duration-300">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+            <span className="text-sm">Message copied to clipboard!</span>
+          </div>
+        )}
+     </div>
+   );
+ }
 
 export default function Home() {
   return (

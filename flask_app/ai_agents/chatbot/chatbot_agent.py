@@ -27,11 +27,13 @@ class ChatbotAgent(BaseAgent):
             message = input_data['message']
             session_id = input_data['session_id']
             conversation_history = input_data['conversation_history']
+            template_chosen = input_data.get('template_chosen')  # Template ID if selected
+            files = input_data.get('files', [])  # Array of uploaded files
             
             self.log_info(f"Processing chat message for session {session_id}")
             
             # Create structured chat prompt
-            structured_prompt = self._create_structured_prompt(message, conversation_history)
+            structured_prompt = self._create_structured_prompt(message, conversation_history, template_chosen, files)
             
             # Get AI response
             response = await self._get_ai_response(structured_prompt)
@@ -62,7 +64,7 @@ class ChatbotAgent(BaseAgent):
                 }
             }
     
-    def _create_structured_prompt(self, message: str, conversation_history: List[Dict]) -> str:
+    def _create_structured_prompt(self, message: str, conversation_history: List[Dict], template_chosen: str = None, files: List[Dict] = None) -> str:
         """Create structured prompt for the AI"""
         # Convert conversation history to text
         history_text = ""
@@ -76,9 +78,24 @@ class ChatbotAgent(BaseAgent):
                 elif role == 'assistant':
                     history_text += f"Assistant: {content}\n"
         
+        # Format template information
+        template_info = f"Template ID: {template_chosen}" if template_chosen else "No template selected"
+        
+        # Format files information
+        files_info = ""
+        if files and len(files) > 0:
+            files_list = []
+            for file in files:
+                files_list.append(f"- {file.get('name', 'Unknown file')}: {file.get('url', 'No URL')}")
+            files_info = "\n".join(files_list)
+        else:
+            files_info = "No files uploaded"
+        
         prompt = CHATBOT_PROMPT.format(
             conversation_history=history_text,
-            user_message=message
+            user_message=message,
+            template_chosen=template_info,
+            files=files_info
         )
         
         return prompt
