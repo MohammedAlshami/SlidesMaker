@@ -2,8 +2,8 @@ from flask import Blueprint, request, jsonify, current_app
 import logging
 from datetime import datetime
 import uuid
-from ...models.conversation import Conversation
-from ...models.research_session import ResearchSession
+from flask_app.models.conversation import Conversation
+from flask_app.models.research_session import ResearchSession
 
 sessions_bp = Blueprint('sessions', __name__)
 logger = logging.getLogger(__name__)

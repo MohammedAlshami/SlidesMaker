@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { getApiUrl, config } from '@/lib/config';
+import websocketService, { ResearchProgress, ResearchCompleted } from '@/lib/websocket';
 
 interface ResearchProgressIndicatorProps {
   isVisible: boolean;
@@ -44,64 +45,57 @@ export default function ResearchProgressIndicator({
   isCanvasOpen = false
 }: ResearchProgressIndicatorProps) {
   const [researchData, setResearchData] = useState<ResearchData | null>(null);
-  const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null);
   const [startTime, setStartTime] = useState<Date | null>(null);
   const [elapsedTime, setElapsedTime] = useState(0);
+  const [isWebSocketConnected, setIsWebSocketConnected] = useState(false);
 
-  // Function to fetch research progress from Flask backend
-  const fetchResearchProgress = async (): Promise<ResearchData | null> => {
-    try {
-      const url = `${getApiUrl(`/research/sessions/${sessionId}`)}?user_email=${encodeURIComponent(config.defaultUser.email)}`;
-      const response = await fetch(url, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          // Research session doesn't exist yet, this is normal during initial setup
-          console.log('🔍 Research session not found yet, continuing to poll...');
-          return null;
-        }
-        console.log('❌ Research progress fetch failed:', response.status, response.statusText);
-        return null;
+  // WebSocket event handlers
+  const handleResearchProgress = (data: ResearchProgress) => {
+    console.log('🔬 WebSocket research progress:', data);
+    
+    const transformedData: ResearchData = {
+      status: data.status,
+      progress: {
+        progress: data.progress || 0,
+        foundSources: 0, // Will be updated from completed event
+        currentQueryText: data.current_query || ''
       }
-
-      const data = await response.json();
-      console.log('🔬 Research progress fetched:', data);
-      
-      // Transform Flask backend data to match expected format
-      const transformedData: ResearchData = {
-        status: data.status || 'pending',
-        progress: {
-          progress: data.total_sources > 0 ? Math.min((data.total_sources / 10) * 100, 100) : 0,
-          foundSources: data.total_sources || 0,
-          currentQueryText: data.queries && data.queries.length > 0 ? data.queries[data.queries.length - 1] : ''
-        },
-        results: data.findings ? {
-          totalSources: data.total_sources || 0,
-          queries: data.queries ? data.queries.length : 0,
-          results: data.results ? data.results.length : 0,
-          findings: data.findings
-        } : undefined
-      };
-      
-      return transformedData;
-    } catch (error) {
-      console.error('❌ Error fetching research progress:', error);
-      return null;
-    }
+    };
+    
+    setResearchData(transformedData);
   };
 
-  // useEffect to handle visibility changes
+  const handleResearchCompleted = (data: ResearchCompleted) => {
+    console.log('🔬 WebSocket research completed:', data);
+    
+    const transformedData: ResearchData = {
+      status: 'completed',
+      progress: {
+        progress: 100,
+        foundSources: data.total_sources,
+        currentQueryText: 'Research completed!'
+      },
+      results: {
+        totalSources: data.total_sources,
+        queries: 1, // Single query as per requirements
+        results: data.results.length,
+        findings: data.findings
+      }
+    };
+    
+    setResearchData(transformedData);
+    onComplete?.(data.findings);
+  };
+
+  const handleResearchError = (data: any) => {
+    console.error('🔬 WebSocket research error:', data);
+    onError?.(data.error || 'Research failed');
+  };
+
+  // useEffect to handle visibility changes and WebSocket setup
   useEffect(() => {
     if (!isVisible) {
       console.log('❌ ResearchProgressIndicator not visible, cleaning up');
-      if (pollingInterval) {
-        clearInterval(pollingInterval);
-        setPollingInterval(null);
-      }
       setStartTime(null);
       setElapsedTime(0);
       return;
@@ -110,36 +104,27 @@ export default function ResearchProgressIndicator({
     // Start timer when research begins
     setStartTime(new Date());
     
-    // Only start polling for progress, don't start research
-    console.log('🔍 ResearchProgressIndicator visible, starting progress polling');
+    // Join WebSocket session
+    websocketService.joinSession(sessionId);
+    setIsWebSocketConnected(websocketService.isConnected());
     
-    // Start polling for progress immediately
-    const pollProgress = async () => {
-      const interval = setInterval(async () => {
-        const progress = await fetchResearchProgress();
-        if (progress) {
-          console.log('🔬 Polling progress:', progress.status, progress.progress?.progress);
-          setResearchData(progress);
-          
-          // Check if research is complete
-          if (progress.status === 'completed') {
-            clearInterval(interval);
-            setPollingInterval(null);
-            console.log('🔬 Research completed, calling onComplete with:', progress.results || { totalSources: 0 });
-            onComplete?.(progress.results || { totalSources: 0 });
-          } else if (progress.status === 'error') {
-            clearInterval(interval);
-            setPollingInterval(null);
-            onError?.(progress.error || 'Research failed');
-          }
-        }
-      }, 5000); // Poll every 5 seconds instead of every second
-      
-      setPollingInterval(interval);
+    // Set up WebSocket event listeners
+    websocketService.on('research_progress', handleResearchProgress);
+    websocketService.on('research_completed', handleResearchCompleted);
+    websocketService.on('research_error', handleResearchError);
+    websocketService.on('connected', () => setIsWebSocketConnected(true));
+    websocketService.on('disconnected', () => setIsWebSocketConnected(false));
+    
+    console.log('🔍 ResearchProgressIndicator visible, WebSocket listeners set up');
+    
+    // Cleanup function
+    return () => {
+      websocketService.off('research_progress');
+      websocketService.off('research_completed');
+      websocketService.off('research_error');
+      websocketService.off('connected');
+      websocketService.off('disconnected');
     };
-
-    // Start polling immediately
-    pollProgress();
   }, [isVisible, sessionId]);
 
   // Timer effect to update elapsed time
@@ -155,13 +140,7 @@ export default function ResearchProgressIndicator({
     return () => clearInterval(timer);
   }, [startTime]);
 
-  useEffect(() => {
-    return () => {
-      if (pollingInterval) {
-        clearInterval(pollingInterval);
-      }
-    };
-  }, [pollingInterval]);
+
 
   if (!isVisible) {
     return null;

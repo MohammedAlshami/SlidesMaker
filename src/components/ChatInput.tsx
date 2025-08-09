@@ -16,6 +16,7 @@ interface Template {
 interface ChatInputProps {
   onSubmit: (message: string, files?: File[], templateId?: string) => void;
   isLoading: boolean;
+  isStreaming?: boolean;
   academicMode?: boolean;
   onAcademicModeToggle?: (enabled: boolean) => void;
   onTemplatePanelOpen?: () => void;
@@ -23,7 +24,7 @@ interface ChatInputProps {
   selectedTemplate?: Template | null;
 }
 
-export default function ChatInput({ onSubmit, isLoading, academicMode = false, onAcademicModeToggle, onTemplatePanelOpen, onTemplateSelect, selectedTemplate: externalSelectedTemplate }: ChatInputProps) {
+export default function ChatInput({ onSubmit, isLoading, isStreaming = false, academicMode = false, onAcademicModeToggle, onTemplatePanelOpen, onTemplateSelect, selectedTemplate: externalSelectedTemplate }: ChatInputProps) {
   const [input, setInput] = useState('');
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
@@ -39,7 +40,7 @@ export default function ChatInput({ onSubmit, isLoading, academicMode = false, o
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    if (!input.trim() || isLoading || isStreaming) return;
     
     onSubmit(input.trim(), pendingFiles.length > 0 ? pendingFiles : undefined, selectedTemplate?._id);
     setInput('');

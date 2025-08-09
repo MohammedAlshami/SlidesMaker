@@ -1,9 +1,9 @@
 from flask import Blueprint, request, jsonify, current_app
 import logging
 from datetime import datetime
-from ...models.research_session import ResearchSession
-from ...models.job_queue import JobQueue, JobType, JobStatus
-from ...models.request_log import RequestLog
+from flask_app.models.research_session import ResearchSession
+from flask_app.models.job_queue import JobQueue, JobType, JobStatus
+from flask_app.models.request_log import RequestLog
 
 research_bp = Blueprint('research', __name__)
 logger = logging.getLogger(__name__)

@@ -1,28 +1,30 @@
 from flask import Flask
 from flask_cors import CORS
+from flask_socketio import SocketIO
 import logging
 import os
 from datetime import timedelta
 from pymongo import MongoClient
 
 # Import blueprints
-from .routers.v1.chat import chat_bp
-from .routers.v1.research import research_bp
-from .routers.v1.presentations import presentations_bp
-from .routers.v1.templates import templates_bp
-from .routers.v1.sessions import sessions_bp
-from .routers.v1.auth import auth_bp
-from .routers.v1.stripe import stripe_bp
+from flask_app.routers.v1.chat import chat_bp
+from flask_app.routers.v1.research import research_bp
+from flask_app.routers.v1.presentations import presentations_bp
+from flask_app.routers.v1.templates import templates_bp
+from flask_app.routers.v1.sessions import sessions_bp
+from flask_app.routers.v1.auth import auth_bp
+from flask_app.routers.v1.stripe import stripe_bp
+from flask_app.socket_handler import SocketHandler
 
 # Import models to ensure they're registered
-from .models.conversation import Conversation
-from .models.presentation import Presentation
-from .models.slide import Slide
-from .models.template import Template
-from .models.research_session import ResearchSession
-from .models.request_log import RequestLog
-from .models.job_queue import JobQueue
-from .models.subscription import Subscription
+from flask_app.models.conversation import Conversation
+from flask_app.models.presentation import Presentation
+from flask_app.models.slide import Slide
+from flask_app.models.template import Template
+from flask_app.models.research_session import ResearchSession
+from flask_app.models.request_log import RequestLog
+from flask_app.models.job_queue import JobQueue
+from flask_app.models.subscription import Subscription
 
 def create_app():
     """Application factory pattern for Flask app"""
@@ -30,6 +32,20 @@ def create_app():
     
     # Disable strict slashes to prevent redirects
     app.url_map.strict_slashes = False
+    
+    # Initialize SocketIO
+    socketio = SocketIO(
+        app, 
+        cors_allowed_origins="*", 
+        async_mode='threading',
+        logger=True,
+        engineio_logger=True,
+        ping_timeout=60,
+        ping_interval=25,
+        max_http_buffer_size=1e8,
+        allow_upgrades=True,
+        transports=['polling', 'websocket']
+    )
     
     # Load configuration from environment variables
     SUPABASE_URL = os.environ.get('SUPABASE_URL')
@@ -87,6 +103,13 @@ def create_app():
     app.register_blueprint(sessions_bp, url_prefix='/api/v1/sessions')
     app.register_blueprint(auth_bp, url_prefix='/api/v1/auth')
     app.register_blueprint(stripe_bp, url_prefix='/api/v1/stripe')
+    
+    # Initialize SocketIO handler
+    socket_handler = SocketHandler(socketio)
+    socket_handler.init_app(app)
+    
+    # Store socketio instance in app config for access in other modules
+    app.config['SOCKETIO'] = socketio
     
     # Health check endpoint
     @app.route('/health')

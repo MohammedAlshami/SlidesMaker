@@ -127,10 +127,12 @@ class ResearchAgent(BaseAgent):
                 # Convert dict to ResearchQueries object
                 queries_list = result.get('queries', [])
                 queries = []
-                for i, q in enumerate(queries_list):
+                # Only take the first query to ensure single query execution
+                if queries_list and len(queries_list) > 0:
+                    q = queries_list[0]  # Only use the first query
                     if isinstance(q, dict):
                         queries.append(ResearchQuery(
-                            id=q.get('id', f'query_{i+1}'),
+                            id=q.get('id', 'query_1'),
                             query=q.get('query', topic),
                             type=q.get('type', 'topic'),
                             priority=q.get('priority', 'medium')
@@ -139,7 +141,7 @@ class ResearchAgent(BaseAgent):
             elif isinstance(result, ResearchQueries):
                 return result
             else:
-                # Fallback
+                # Fallback - ensure only one query
                 return ResearchQueries(queries=[
                     ResearchQuery(
                         id="query_1",
@@ -151,7 +153,7 @@ class ResearchAgent(BaseAgent):
             
         except Exception as e:
             self.log_error("Error generating research queries", error=e)
-            # Return fallback query
+            # Return fallback query - ensure only one query
             return ResearchQueries(queries=[
                 ResearchQuery(
                     id="query_1",

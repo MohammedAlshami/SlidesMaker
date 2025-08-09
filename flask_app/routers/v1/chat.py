@@ -2,11 +2,11 @@ from flask import Blueprint, request, jsonify, current_app
 import logging
 import asyncio
 from datetime import datetime
-from ...models.conversation import Conversation
-from ...models.job_queue import JobQueue, JobType
-from ...ai_agents.chatbot import ChatbotAgent
-from ...models.request_log import RequestLog
-from ...models.research_session import ResearchSession
+from flask_app.models.conversation import Conversation
+from flask_app.models.job_queue import JobQueue, JobType
+from flask_app.ai_agents.chatbot import ChatbotAgent
+from flask_app.models.request_log import RequestLog
+from flask_app.models.research_session import ResearchSession
 
 chat_bp = Blueprint('chat', __name__)
 logger = logging.getLogger(__name__)

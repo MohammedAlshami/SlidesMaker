@@ -2,7 +2,7 @@ from flask import Blueprint, request, jsonify, current_app
 from datetime import datetime
 import stripe
 from bson import ObjectId
-from ...models.subscription import Subscription
+from flask_app.models.subscription import Subscription
 import json
 import os
 

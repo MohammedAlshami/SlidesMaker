@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { apiClient, ChatRequest, ChatResponse } from '@/lib/api';
 import { config } from '@/lib/config';
 import { uploadFile } from '@/lib/fileUpload';
+import websocketService, { ChatStreamChunk, ChatStreamCompleted } from '@/lib/websocket';
 import ChatSidebar from '@/components/ChatSidebar';
 import ChatInput from '@/components/ChatInput';
 import ResearchProgressIndicator from '@/components/ResearchProgressIndicator';
@@ -52,7 +53,6 @@ function HomeContent() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string>('');
-  const [researchTopic, setResearchTopic] = useState('');
   const [researchFindings, setResearchFindings] = useState<any>(null);
   const [showResearchCanvas, setShowResearchCanvas] = useState(false);
   const [academicMode, setAcademicMode] = useState(false);
@@ -65,6 +65,12 @@ function HomeContent() {
   const [showCopyToast, setShowCopyToast] = useState(false);
   const [showTemplateSidePanel, setShowTemplateSidePanel] = useState(false);
   const [selectedTemplateForInput, setSelectedTemplateForInput] = useState<any>(null);
+  
+  // WebSocket streaming state
+  const [streamingMessage, setStreamingMessage] = useState<string>('');
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [currentStreamingMessageId, setCurrentStreamingMessageId] = useState<string>('');
+  
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -84,6 +90,112 @@ function HomeContent() {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // WebSocket event handlers
+  useEffect(() => {
+    // Join WebSocket session when sessionId is available
+    if (sessionId) {
+      websocketService.joinSession(sessionId);
+    }
+
+    // Set up WebSocket event listeners
+    const handleChatStreamStarted = (data: any) => {
+      console.log('💬 Chat stream started:', data);
+      setIsStreaming(true);
+      setIsLoading(false); // Stop showing thinking indicator when streaming starts
+      setStreamingMessage('');
+      setCurrentStreamingMessageId(data.message_id);
+    };
+
+    const handleChatStreamChunk = (data: ChatStreamChunk) => {
+      console.log('💬 Chat stream chunk:', data);
+      setStreamingMessage(prev => prev + data.chunk);
+    };
+
+    const handleChatStreamCompleted = (data: ChatStreamCompleted) => {
+      console.log('💬 Chat stream completed:', data);
+      setIsStreaming(false);
+      setStreamingMessage('');
+      setCurrentStreamingMessageId('');
+      
+      // Add the completed message to messages
+      const assistantMessage: Message = {
+        role: 'assistant',
+        content: data.full_response,
+        timestamp: new Date(),
+        type: 'message',
+        messageType: 'normal'
+      };
+      
+      setMessages(prev => [...prev, assistantMessage]);
+      
+      // Handle actions from the response
+      if (data.actions?.startResearch) {
+        console.log('🔬 Chat agent requested research start');
+        
+        // Set research session and topic
+        const topic = data.metadata?.topic || 'Research topic';
+        setResearchSessionId(sessionId);
+        setResearchTopic(topic);
+        
+        // Add research progress message
+        const researchProgressMessage: Message = {
+          role: 'system',
+          content: 'Researching your topic...',
+          timestamp: new Date(),
+          type: 'research-progress',
+          messageType: 'research',
+          progressData: {
+            sessionId: sessionId,
+            status: 'starting'
+          }
+        };
+        
+        setMessages(prev => [...prev, researchProgressMessage]);
+        
+        // Start research via WebSocket
+        websocketService.startResearch({
+          session_id: sessionId,
+          topic: topic,
+          context: `Researching for presentation: ${data.full_response}`,
+          user_email: config.defaultUser.email
+        });
+      }
+    };
+
+    const handleChatError = (data: any) => {
+      console.error('💬 Chat error:', data);
+      setIsStreaming(false);
+      setIsLoading(false); // Make sure to reset loading state
+      setStreamingMessage('');
+      setCurrentStreamingMessageId('');
+      
+      // Add error message
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: 'Sorry, I encountered an error. Please try again.',
+        timestamp: new Date(),
+        type: 'message',
+        messageType: 'normal'
+      };
+      
+      setMessages(prev => [...prev, errorMessage]);
+    };
+
+    // Register event listeners
+    websocketService.on('chat_stream_started', handleChatStreamStarted);
+    websocketService.on('chat_stream_chunk', handleChatStreamChunk);
+    websocketService.on('chat_stream_completed', handleChatStreamCompleted);
+    websocketService.on('chat_error', handleChatError);
+
+    // Cleanup function
+    return () => {
+      websocketService.off('chat_stream_started');
+      websocketService.off('chat_stream_chunk');
+      websocketService.off('chat_stream_completed');
+      websocketService.off('chat_error');
+    };
+  }, [sessionId]);
 
   // Initialize session and URL
   useEffect(() => {
@@ -255,10 +367,11 @@ function HomeContent() {
   const handleSubmit = async (message: string, files?: File[], templateId?: string) => {
     console.log('🚀 handleSubmit called with:', message, 'files:', files?.length || 0, 'templateId:', templateId);
     
-    if (!message.trim() || isLoading || !sessionId) {
+    if (!message.trim() || isLoading || isStreaming || !sessionId) {
       console.log('❌ handleSubmit blocked:', { 
         messageEmpty: !message.trim(), 
         isLoading, 
+        isStreaming,
         noSessionId: !sessionId 
       });
       return;
@@ -298,131 +411,33 @@ function HomeContent() {
     
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
-    console.log('⏳ Set loading to true');
+    console.log('⏳ Set loading to true - showing thinking indicator');
 
     try {
-      console.log('🌐 Making API request to Flask backend');
+      console.log('🌐 Sending message via WebSocket');
       
-      // Prepare request for Flask backend
-      const chatRequest: ChatRequest = {
-        message: message.trim(),
+      // Wait for WebSocket connection before sending
+      await websocketService.waitForConnection();
+      
+      // Send message via WebSocket
+      websocketService.sendChatMessage({
         session_id: sessionId,
+        message: message.trim(),
         conversation_history: currentMessages.map(msg => ({
           role: msg.role,
           content: msg.content,
           timestamp: msg.timestamp
         })),
-        user_email: config.defaultUser.email,
-        template_chosen: templateId,
-        files: uploadedFiles.length > 0 ? uploadedFiles : undefined
-      };
-
-      const response: ChatResponse = await apiClient.sendChatMessage(chatRequest);
-      console.log('📦 Parsed response data:', response);
+        user_email: config.defaultUser.email
+      });
       
-      // Create assistant message from structured response
-      const assistantMessage: Message = {
-        role: 'assistant',
-        content: response.message,
-        timestamp: new Date(),
-        type: 'message',
-        messageType: response.type
-      };
+      console.log('✅ Message sent via WebSocket');
       
-      setMessages(prev => [...prev, assistantMessage]);
-      console.log('✅ Assistant message added to UI');
-
-      // Handle actions based on structured response
-      if (response.actions?.startResearch) {
-        console.log('🔬 Chat agent requested research start');
-        
-        // Set research session and topic
-        const topic = response.metadata?.topic || message.trim();
-        setResearchSessionId(sessionId);
-        setResearchTopic(topic);
-        
-        // Add research progress message
-        const researchProgressMessage: Message = {
-          role: 'system',
-          content: 'Researching your topic...',
-          timestamp: new Date(),
-          type: 'research-progress',
-          messageType: 'research',
-          progressData: {
-            sessionId,
-            status: 'in_progress',
-            progress: 0,
-            currentStep: 'Starting research'
-          }
-        };
-        setMessages(prev => [...prev, researchProgressMessage]);
-        
-        // Start the actual research using Flask backend
-        try {
-          console.log('🔬 Making research API call to Flask backend');
-          const researchResponse = await apiClient.startResearch({
-            session_id: sessionId,
-            topic: topic,
-            context: `Researching for presentation: ${message}`,
-            user_email: config.defaultUser.email
-          });
-          
-          console.log('🔬 Research job created:', researchResponse);
-          
-          // Update research progress message with job ID
-          setMessages(prev => prev.map(msg => 
-            msg.type === 'research-progress' 
-              ? { ...msg, progressData: { ...msg.progressData, jobId: researchResponse.job_id } }
-              : msg
-          ));
-          
-        } catch (researchError) {
-          console.error('❌ Research API call failed:', researchError);
-          // Remove research progress message and add error message
-          setMessages(prev => prev.filter(msg => msg.type !== 'research-progress'));
-          const errorMessage: Message = {
-            role: 'assistant',
-            content: 'Sorry, I encountered an error while starting the research. Please try again.',
-            timestamp: new Date(),
-            type: 'message',
-            messageType: 'normal'
-          };
-          setMessages(prev => [...prev, errorMessage]);
-        }
-      }
-
-      if (response.actions?.startGeneration) {
-        console.log('🎨 Chat agent requested presentation generation');
-        
-        // Add generation progress message
-        const generationProgressMessage: Message = {
-          role: 'system',
-          content: 'Generating your presentation...',
-          timestamp: new Date(),
-          type: 'chat-progress',
-          messageType: 'presentation',
-          progressData: {
-            sessionId,
-            status: 'in_progress',
-            progress: 0,
-            currentStep: 'Starting presentation generation'
-          }
-        };
-        setMessages(prev => [...prev, generationProgressMessage]);
-      }
-
-      if (response.actions?.showResearchCanvas) {
-        console.log('🔍 Chat agent requested research canvas');
-        setShowResearchCanvas(true);
-      }
-
     } catch (error) {
-      console.error('❌ Chat API call failed:', error);
-      
-      // Add error message
+      console.error('❌ WebSocket message failed:', error);
       const errorMessage: Message = {
         role: 'assistant',
-        content: 'Sorry, I encountered an error while processing your message. Please try again.',
+        content: 'Sorry, I encountered an error. Please try again.',
         timestamp: new Date(),
         type: 'message',
         messageType: 'normal'
@@ -437,9 +452,6 @@ function HomeContent() {
   const handleResearchComplete = (findings: any) => {
     console.log('🔬 Research completed:', findings);
     setResearchFindings(findings);
-    
-    // Remove research progress message
-    setMessages(prev => prev.filter(msg => msg.type !== 'research-progress'));
     
     // Add research completion message
     const completionMessage: Message = {
@@ -613,7 +625,19 @@ function HomeContent() {
                    );
                 })}
                 
-                {isLoading && !messages.some(msg => msg.type === 'research-progress') && (
+                {/* Streaming message display */}
+                {isStreaming && streamingMessage && (
+                  <div className="mb-6 text-left">
+                    <div className="inline-block max-w-3xl px-4 py-3 rounded-lg text-gray-900">
+                      <div className="prose prose-sm max-w-none">
+                        {formatMessageContent(streamingMessage)}
+                        <span className="inline-block w-2 h-4 bg-gray-900 animate-pulse ml-1"></span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                {isLoading && !isStreaming && (
                   <div className="mb-6 text-left">
                     <div className="inline-block max-w-3xl px-4 py-3 rounded-lg text-gray-900">
                       <div className="flex items-center space-x-2">
@@ -621,6 +645,12 @@ function HomeContent() {
                         <span>Thinking...</span>
                       </div>
                     </div>
+                  </div>
+                )}
+                {/* Debug info */}
+                {process.env.NODE_ENV === 'development' && (
+                  <div className="text-xs text-gray-500 mb-2">
+                    Debug: isLoading={isLoading.toString()}, isStreaming={isStreaming.toString()}
                   </div>
                 )}
                 
@@ -631,12 +661,12 @@ function HomeContent() {
                   <div className="mb-6 text-center">
                     <button
                       onClick={() => setShowResearchCanvas(true)}
-                      className="inline-flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className="inline-flex items-center space-x-2 px-4 py-2 bg-yellow-400 text-black font-medium rounded-lg hover:bg-yellow-500 transition-colors"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                       </svg>
-                      <span>🔍 View Research Findings</span>
+                      <span>Open Canvas</span>
                     </button>
                   </div>
                 )}
@@ -649,6 +679,7 @@ function HomeContent() {
             <ChatInput
               onSubmit={handleSubmit}
               isLoading={isLoading}
+              isStreaming={isStreaming}
               academicMode={academicMode}
               onAcademicModeToggle={setAcademicMode}
               onTemplatePanelOpen={() => setShowTemplateSidePanel(true)}
@@ -669,7 +700,7 @@ function HomeContent() {
               <ChatCanvas
                 isOpen={true}
                 onClose={() => setShowResearchCanvas(false)}
-                sessionId={sessionId}
+                sessionId={researchSessionId || sessionId}
                 researchFindings={researchFindings}
                 messages={messages}
               />

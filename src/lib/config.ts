@@ -24,7 +24,10 @@ export const config = {
   // Default user (for development)
   defaultUser: {
     email: process.env.NEXT_PUBLIC_DEFAULT_USER_EMAIL || 'admin@example.com'
-  }
+  },
+  
+  // Backend URL for WebSocket (alias for backward compatibility)
+  backendUrl: process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000'
 };
 
 // Helper function to get full backend URL

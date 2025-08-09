@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify, current_app
 import logging
-from ...models.template import Template
+from flask_app.models.template import Template
 
 templates_bp = Blueprint('templates', __name__)
 logger = logging.getLogger(__name__)
